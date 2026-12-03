@@ -17,7 +17,7 @@ end
 
 for _, base in ipairs(bases) do
     root.CFrame = CFrame.new(base.Position)
-    task.wait(0.4)
+    task.wait(0.45)
 end
 
 root.CFrame = origin
