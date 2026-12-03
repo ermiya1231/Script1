@@ -21,32 +21,45 @@ end
 -- فریم اصلی پنل
 local mainFrame = Instance.new("Frame")
 mainFrame.Name = "MainFrame"
-mainFrame.Size = UDim2.new(0, 440, 0, 520)
-mainFrame.Position = UDim2.new(0.5, -220, 0.5, -260)
-mainFrame.BackgroundColor3 = Color3.fromRGB(22, 22, 28)
+mainFrame.Size = UDim2.new(0, 440, 0, 560)
+mainFrame.Position = UDim2.new(0.5, -220, 0.5, -280)
+mainFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
 mainFrame.BorderSizePixel = 0
 mainFrame.Parent = screenGui
 
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 10)
-corner.Parent = mainFrame
-
 local stroke = Instance.new("UIStroke")
-stroke.Color = Color3.fromRGB(60, 60, 80)
+stroke.Color = Color3.fromRGB(0, 255, 0)
 stroke.Thickness = 2
 stroke.Parent = mainFrame
 
 local titleLabel = Instance.new("TextLabel")
-titleLabel.Size = UDim2.new(1, 0, 0, 50)
+titleLabel.Size = UDim2.new(1, -40, 0, 50)
+titleLabel.Position = UDim2.new(0, 10, 0, 0)
 titleLabel.BackgroundTransparency = 1
 titleLabel.Font = Enum.Font.GothamBold
 titleLabel.Text = "Gui Enabler By C00LHACK"
-titleLabel.TextColor3 = Color3.fromRGB(240, 240, 245)
+titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 titleLabel.TextSize = 15
 titleLabel.Parent = mainFrame
 
+-- دکمه قرمز ضربدر برای بستن پنل
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 30, 0, 30)
+closeBtn.Position = UDim2.new(1, -38, 0, 10)
+closeBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+closeBtn.Text = "X"
+closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextSize = 16
+closeBtn.BorderSizePixel = 0
+closeBtn.Parent = mainFrame
+
+closeBtn.MouseButton1Click:Connect(function()
+	screenGui:Destroy()
+end)
+
 local scrollingFrame = Instance.new("ScrollingFrame")
-scrollingFrame.Size = UDim2.new(1, -20, 1, -70)
+scrollingFrame.Size = UDim2.new(1, -20, 1, -170)
 scrollingFrame.Position = UDim2.new(0, 10, 0, 60)
 scrollingFrame.BackgroundTransparency = 1
 scrollingFrame.BorderSizePixel = 0
@@ -60,11 +73,70 @@ uiList.SortOrder = Enum.SortOrder.LayoutOrder
 uiList.Padding = UDim.new(0, 8)
 uiList.Parent = scrollingFrame
 
+-- نوار وضعیت (Status Bar) زیر پنل
+local statusLabel = Instance.new("TextLabel")
+statusLabel.Name = "StatusBar"
+statusLabel.Size = UDim2.new(1, -20, 0, 34)
+statusLabel.Position = UDim2.new(0, 10, 1, -108)
+statusLabel.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+statusLabel.BorderSizePixel = 0
+statusLabel.Font = Enum.Font.GothamMedium
+statusLabel.Text = "Ready."
+statusLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+statusLabel.TextSize = 12
+statusLabel.TextWrapped = true
+statusLabel.TextXAlignment = Enum.TextXAlignment.Left
+statusLabel.Parent = mainFrame
+
+local statusStroke = Instance.new("UIStroke")
+statusStroke.Color = Color3.fromRGB(40, 40, 40)
+statusStroke.Thickness = 1
+statusStroke.Parent = statusLabel
+
+-- تابع نمایش وضعیت/خطا در نوار وضعیت
+local function showStatus(message, isError)
+	statusLabel.Text = tostring(message)
+	if isError then
+		statusLabel.TextColor3 = Color3.fromRGB(255, 80, 80)
+		statusStroke.Color = Color3.fromRGB(120, 0, 0)
+	else
+		statusLabel.TextColor3 = Color3.fromRGB(120, 255, 120)
+		statusStroke.Color = Color3.fromRGB(0, 100, 0)
+	end
+end
+
+-- دکمه Import Guis (سبز)
+local importBtn = Instance.new("TextButton")
+importBtn.Size = UDim2.new(1, -20, 0, 30)
+importBtn.Position = UDim2.new(0, 10, 1, -70)
+importBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 100)
+importBtn.Text = "Import Guis"
+importBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+importBtn.Font = Enum.Font.GothamBold
+importBtn.TextSize = 14
+importBtn.BorderSizePixel = 0
+importBtn.Parent = mainFrame
+
+-- دکمه DeImport (قرمز) - ابتدا مخفی
+local deimportBtn = Instance.new("TextButton")
+deimportBtn.Size = UDim2.new(1, -20, 0, 30)
+deimportBtn.Position = UDim2.new(0, 10, 1, -34)
+deimportBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+deimportBtn.Text = "DeImport"
+deimportBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+deimportBtn.Font = Enum.Font.GothamBold
+deimportBtn.TextSize = 14
+deimportBtn.BorderSizePixel = 0
+deimportBtn.Visible = false
+deimportBtn.Parent = mainFrame
+
+local importedFolder = nil
+
 -- جدول نگهداری اطلاعات هر Frame
 local frameDataMap = {}
 
 local function shouldIgnore(name)
-	if name:find("HDAdmin") or name:find("Topbar") or name:find("Backpack") or name:find("Satchel") or name:find("Avalog") then
+	if name:find("HDAdmin") or name:find("Topbar") or name:find("Backpack") or name:find("Satchel") or name:find("Avalog") or name:find("FrameManagerPanel") then
 		return true
 	end
 	return false
@@ -83,18 +155,13 @@ end
 local function createRow(frameObj)
 	if frameObj == mainFrame or frameDataMap[frameObj] or shouldIgnore(frameObj.Name) then return end
 	if frameObj:IsDescendantOf(screenGui) then return end
-	-- فقط فریم‌هایی که از ابتدا مخفی بودند
 	if not initialHiddenFrames[frameObj] then return end
 
 	local row = Instance.new("Frame")
 	row.Size = UDim2.new(1, -6, 0, 48)
-	row.BackgroundColor3 = Color3.fromRGB(32, 32, 40)
+	row.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
 	row.BorderSizePixel = 0
 	row.Parent = scrollingFrame
-
-	local rowCorner = Instance.new("UICorner")
-	rowCorner.CornerRadius = UDim.new(0, 6)
-	rowCorner.Parent = row
 
 	local nameLabel = Instance.new("TextLabel")
 	nameLabel.Size = UDim2.new(1, -80, 1, 0)
@@ -102,7 +169,7 @@ local function createRow(frameObj)
 	nameLabel.BackgroundTransparency = 1
 	nameLabel.Font = Enum.Font.GothamMedium
 	nameLabel.Text = frameObj.Name
-	nameLabel.TextColor3 = Color3.fromRGB(220, 220, 230)
+	nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 	nameLabel.TextSize = 13
 	nameLabel.TextXAlignment = Enum.TextXAlignment.Left
 	nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
@@ -111,26 +178,17 @@ local function createRow(frameObj)
 	local toggleBtn = Instance.new("TextButton")
 	toggleBtn.Size = UDim2.new(0, 48, 0, 24)
 	toggleBtn.Position = UDim2.new(1, -58, 0.5, -12)
-	toggleBtn.BackgroundColor3 = Color3.fromRGB(55, 55, 68)
+	toggleBtn.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
 	toggleBtn.Text = ""
 	toggleBtn.AutoButtonColor = false
 	toggleBtn.Parent = row
 
-	local tCorner = Instance.new("UICorner")
-	tCorner.CornerRadius = UDim.new(1, 0)
-	tCorner.Parent = toggleBtn
-
 	local circle = Instance.new("Frame")
 	circle.Size = UDim2.new(0, 20, 0, 20)
 	circle.Position = UDim2.new(0, 2, 0.5, -10)
-	circle.BackgroundColor3 = Color3.fromRGB(200, 200, 210)
+	circle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	circle.Parent = toggleBtn
 
-	local cCorner = Instance.new("UICorner")
-	cCorner.CornerRadius = UDim.new(1, 0)
-	cCorner.Parent = circle
-
-	-- چون همه فریم‌های پنل از ابتدا مخفی هستند، سوییچ خاموش شروع می‌شود
 	local entry = {
 		Row = row,
 		ToggleBtn = toggleBtn,
@@ -140,11 +198,10 @@ local function createRow(frameObj)
 	}
 	frameDataMap[frameObj] = entry
 
-	-- ===== چکر: اگر فریم به‌طور خودکار مخفی شد، سوییچ خاموش شود =====
 	frameObj:GetPropertyChangedSignal("Visible"):Connect(function()
 		if not frameObj.Visible and entry.IsOn then
 			entry.IsOn = false
-			toggleBtn.BackgroundColor3 = Color3.fromRGB(55, 55, 68)
+			toggleBtn.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
 			circle:TweenPosition(UDim2.new(0, 2, 0.5, -10), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.15, true)
 		end
 	end)
@@ -160,7 +217,7 @@ local function createRow(frameObj)
 			circle:TweenPosition(UDim2.new(1, -22, 0.5, -10), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.15, true)
 		else
 			frameObj.Visible = false
-			toggleBtn.BackgroundColor3 = Color3.fromRGB(55, 55, 68)
+			toggleBtn.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
 			circle:TweenPosition(UDim2.new(0, 2, 0.5, -10), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.15, true)
 		end
 	end)
@@ -175,19 +232,135 @@ local function removeRow(frameObj)
 	end
 end
 
--- بارگذاری اولیه: فقط فریم‌های مخفی اولیه
+-- ===== تابع رفرش لیست =====
+local function refreshList()
+	for frameObj, entry in pairs(frameDataMap) do
+		if entry.Row then
+			entry.Row:Destroy()
+		end
+	end
+	frameDataMap = {}
+
+	initialHiddenFrames = {}
+
+	-- 1) فریم‌های مخفی معمولی در PlayerGui (به جز داخل ImportedGuis)
+	for _, desc in ipairs(PlayerGui:GetDescendants()) do
+		if desc:IsA("Frame") and not desc:IsDescendantOf(screenGui) then
+			if importedFolder and desc:IsDescendantOf(importedFolder) then
+				continue
+			end
+			if desc.Visible == false then
+				initialHiddenFrames[desc] = true
+			end
+		end
+	end
+
+	-- 2) همه‌ی فریم‌های داخل ImportedGuis (چه مخفی چه آشکار)
+	if importedFolder then
+		for _, desc in ipairs(importedFolder:GetDescendants()) do
+			if desc:IsA("Frame") then
+				initialHiddenFrames[desc] = true
+			end
+		end
+	end
+
+	for frameObj in pairs(initialHiddenFrames) do
+		if frameObj.Parent then
+			createRow(frameObj)
+		end
+	end
+end
+
 for frameObj in pairs(initialHiddenFrames) do
 	if frameObj.Parent then
 		createRow(frameObj)
 	end
 end
 
--- فقط حذف را مانیتور می‌کنیم؛ فریم‌های جدید بعدی در پنل نمی‌آیند
 PlayerGui.DescendantRemoving:Connect(function(desc)
 	if desc:IsA("Frame") then
 		removeRow(desc)
 		initialHiddenFrames[desc] = nil
 	end
+end)
+
+-- ===== Import / DeImport =====
+importBtn.MouseButton1Click:Connect(function()
+	if importedFolder then
+		showStatus("Already imported. Use DeImport first.", true)
+		return
+	end
+
+	importedFolder = Instance.new("Folder")
+	importedFolder.Name = "ImportedGuis"
+	importedFolder.Parent = PlayerGui
+
+	local copiedCount = 0
+	local hadError = false
+	local errorMsg = nil
+
+	local function copyAllScreenGuis(container)
+		for _, obj in ipairs(container:GetDescendants()) do
+			if obj:IsA("ScreenGui") then
+				local ok, err = pcall(function()
+					local clone = obj:Clone()
+					clone.Parent = importedFolder
+				end)
+				if ok then
+					copiedCount += 1
+				else
+					hadError = true
+					errorMsg = err
+				end
+			end
+		end
+	end
+
+	local ok1, err1 = pcall(function() copyAllScreenGuis(workspace) end)
+	if not ok1 then
+		hadError = true
+		errorMsg = err1
+	end
+
+	local ok2, err2 = pcall(function() copyAllScreenGuis(game:GetService("ReplicatedStorage")) end)
+	if not ok2 then
+		hadError = true
+		errorMsg = err2
+	end
+
+	if copiedCount == 0 then
+		importedFolder:Destroy()
+		importedFolder = nil
+		deimportBtn.Visible = false
+		if hadError and errorMsg then
+			showStatus("Import failed: " .. tostring(errorMsg), true)
+		else
+			showStatus("No ScreenGui found in workspace or ReplicatedStorage!", true)
+		end
+		return
+	end
+
+	if hadError then
+		showStatus("Imported " .. copiedCount .. " GUI(s) with some errors.", true)
+	else
+		showStatus("Imported " .. copiedCount .. " ScreenGui(s) successfully.", false)
+	end
+
+	deimportBtn.Visible = true
+	task.wait(0.1)
+	refreshList()
+end)
+
+deimportBtn.MouseButton1Click:Connect(function()
+	if importedFolder then
+		importedFolder:Destroy()
+		importedFolder = nil
+	end
+	deimportBtn.Visible = false
+
+	showStatus("DeImported. Folder removed.", false)
+	task.wait(0.1)
+	refreshList()
 end)
 
 -- قابلیت درگ کردن پنل
