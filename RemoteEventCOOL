@@ -1,4 +1,3 @@
-loadstring(game:HttpGet("https://raw.githubusercontent.com/ermiya1231/Script1/refs/heads/main/bypassrspy"))()
 local _getgenv = getgenv or function() return _G end
 local _newcclosure = newcclosure or function(f) return f end
 local _checkcaller = checkcaller or function() return false end
@@ -6,8 +5,10 @@ local _getnamecallmethod = getnamecallmethod or function() return "" end
 local _setclipboard = setclipboard or toclipboard or function(text) warn("Clipboard not supported: " .. tostring(text)) end
 local _firesignal = firesignal or function() warn("firesignal is not supported on your executor!") end
 
+local pack = table.pack or function(...) return { n = select("#", ...), ... } end
+local unpackFn = table.unpack or unpack
+
 if _getgenv().SoroniceV1SpyLoaded then
-    -- پیدا کردن رابط کاربری قبلی و پاک کردنش از هر جایی که هست
     for _, gui in pairs({game:GetService("CoreGui"), game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")}) do
         pcall(function()
             if gui:FindFirstChild("cenirosoRemoteSpy") then gui.cenirosoRemoteSpy:Destroy() end
@@ -20,79 +21,73 @@ local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 
--- =====================================================================
--- سیستم درگ نرم و پشتیبانی کننده از موبایل
--- =====================================================================
+-- ابعاد و مقیاس
+local PANEL_W = 700
+local PANEL_H = 460
+local EXPANDED_W = 980
+local UI_SCALE = 0.85
+
+-- ابزار کشیدن پنجره
 local function makeDraggable(Frame, TopBar)
     TopBar = TopBar or Frame
-    local dragToggle = false
+    local dragToggle, dragInput, dragStart, startPos = false, nil, nil, nil
     local dragSpeed = 0.15
-    local dragInput = nil
-    local dragStart = nil
-    local startPos = nil
-
     local function updateInput(input)
         local Delta = input.Position - dragStart
         local Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + Delta.X, startPos.Y.Scale, startPos.Y.Offset + Delta.Y)
         TweenService:Create(Frame, TweenInfo.new(dragSpeed), {Position = Position}):Play()
     end
-
     TopBar.InputBegan:Connect(function(input)
         if (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) and UserInputService:GetFocusedTextBox() == nil then
             dragToggle = true
             dragStart = input.Position
             startPos = Frame.Position
-            
             input.Changed:Connect(function()
-                if input.UserInputState == Enum.UserInputState.End then
-                    dragToggle = false
-                end
+                if input.UserInputState == Enum.UserInputState.End then dragToggle = false end
             end)
         end
     end)
-
     TopBar.InputChanged:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
             dragInput = input
         end
     end)
-
     UserInputService.InputChanged:Connect(function(input)
-        if input == dragInput and dragToggle then
-            updateInput(input)
-        end
+        if input == dragInput and dragToggle then updateInput(input) end
     end)
 end
 
--- =====================================================================
--- پیدا کردن بهترین مکان برای لود کردن GUI بر اساس قدرت اکسکیوتور
--- =====================================================================
 local UIParent = game:GetService("CoreGui")
-local canUseCoreGui = pcall(function() 
-    local test = Instance.new("Folder") 
-    test.Parent = UIParent 
-    test:Destroy() 
+local canUseCoreGui = pcall(function()
+    local test = Instance.new("Folder")
+    test.Parent = UIParent
+    test:Destroy()
 end)
-
 if not canUseCoreGui then
     UIParent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
 end
-if gethui then
-    pcall(function() UIParent = gethui() end)
-end
+if gethui then pcall(function() UIParent = gethui() end) end
 
 _G.RawCode = ""
-local CurrentTab = "Server" 
+local CurrentTab = "Server"
 local SelectedRemote = nil
+local SelectedLogRef = nil
+local SelectedLogIndex = -1
 local SelectedArgs = {}
+local SelectedArgc = 0
 local SelectedMethod = ""
-local IsExpanded = false 
+local IsExpanded = false
 local IsSpamming = false
-local IsExecSpamming = false
+local IsCustomSpamming = false
+local CurrentBufferRef = nil
+local CurrentTableRef = nil
+local RemoteOrderCounter = 0
 
 local SpyData = { Server = {}, Client = {} }
-local RemoteIDCounter = 0 
+local RemoteIDCounter = 0
 local UIUpdateQueue = {}
+
+-- ====== UI ======
 
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "cenirosoRemoteSpy"
@@ -103,368 +98,995 @@ ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
 MainFrame.Parent = ScreenGui
-MainFrame.BackgroundColor3 = Color3.fromRGB(30, 32, 38)
+MainFrame.BackgroundColor3 = Color3.fromRGB(24, 26, 32)
 MainFrame.BorderSizePixel = 0
-MainFrame.Position = UDim2.new(0.5, -340, 0.5, -230)
-MainFrame.Size = UDim2.new(0, 680, 0, 460) 
+MainFrame.Position = UDim2.new(0.5, -PANEL_W/2, 0.5, -PANEL_H/2)
+MainFrame.Size = UDim2.new(0, PANEL_W, 0, PANEL_H)
 MainFrame.ClipsDescendants = true
 MainFrame.Active = true
-Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 8)
 
--- سیستم تشخیص خودکار موبایل و کوچیک کردن منو
+local MainCorner = Instance.new("UICorner", MainFrame)
+MainCorner.CornerRadius = UDim.new(0, 12)
+
+local MainStroke = Instance.new("UIStroke", MainFrame)
+MainStroke.Color = Color3.fromRGB(60, 65, 80)
+MainStroke.Thickness = 1.5
+MainStroke.Transparency = 0.5
+
 local UIScale = Instance.new("UIScale", MainFrame)
-local screenSize = workspace.CurrentCamera.ViewportSize
-if screenSize.X < 800 or screenSize.Y < 600 then
-    UIScale.Scale = 0.6 
-else
-    UIScale.Scale = 0.9 
+local function updateScale()
+    local vs = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
+    local sx = vs.X / PANEL_W
+    local sy = vs.Y / PANEL_H
+    local scale = math.min(sx, sy) * UI_SCALE
+    UIScale.Scale = math.clamp(scale, 0.35, 1)
 end
+updateScale()
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
 
 local TopBar = Instance.new("Frame")
 TopBar.Name = "TopBar"
 TopBar.Parent = MainFrame
-TopBar.BackgroundColor3 = Color3.fromRGB(22, 24, 28)
+TopBar.BackgroundColor3 = Color3.fromRGB(18, 20, 24)
 TopBar.BorderSizePixel = 0
-TopBar.Size = UDim2.new(1, 0, 0, 30)
-Instance.new("UICorner", TopBar).CornerRadius = UDim.new(0, 8)
+TopBar.Size = UDim2.new(1, 0, 0, 38)
+local TopBarCorner = Instance.new("UICorner", TopBar)
+TopBarCorner.CornerRadius = UDim.new(0, 12)
 
 makeDraggable(MainFrame, TopBar)
 
 local Title = Instance.new("TextLabel")
 Title.Parent = TopBar
 Title.BackgroundTransparency = 1
-Title.Position = UDim2.new(0, 15, 0, 0)
-Title.Size = UDim2.new(0.5, 0, 1, 0)
+Title.Position = UDim2.new(0, 16, 0, 0)
+Title.Size = UDim2.new(0.6, 0, 1, 0)
 Title.Font = Enum.Font.GothamBold
-Title.Text = "C00L Remote Spy - Compat Edition"
-Title.TextColor3 = Color3.fromRGB(255, 255, 255)
-Title.TextSize = 16 -- بزرگ شد
+Title.Text = "C00L Remote Spy - Ultimate Edition"
+Title.TextColor3 = Color3.fromRGB(240, 240, 245)
+Title.TextSize = 17
 Title.TextXAlignment = Enum.TextXAlignment.Left
-
-local ExpandButton = Instance.new("TextButton")
-ExpandButton.Parent = TopBar
-ExpandButton.BackgroundTransparency = 1
-ExpandButton.Position = UDim2.new(1, -60, 0, 0)
-ExpandButton.Size = UDim2.new(0, 30, 1, 0)
-ExpandButton.Font = Enum.Font.GothamBold
-ExpandButton.Text = ">"
-ExpandButton.TextColor3 = Color3.fromRGB(150, 150, 150)
-ExpandButton.TextSize = 18 -- بزرگ شد
 
 local CloseButton = Instance.new("TextButton")
 CloseButton.Parent = TopBar
 CloseButton.BackgroundTransparency = 1
-CloseButton.Position = UDim2.new(1, -30, 0, 0)
+CloseButton.Position = UDim2.new(1, -38, 0, 0)
 CloseButton.Size = UDim2.new(0, 30, 1, 0)
 CloseButton.Font = Enum.Font.GothamBold
-CloseButton.Text = "X"
+CloseButton.Text = "×"
 CloseButton.TextColor3 = Color3.fromRGB(200, 80, 80)
-CloseButton.TextSize = 16 -- بزرگ شد
+CloseButton.TextSize = 22
+
+CloseButton.MouseEnter:Connect(function() CloseButton.TextColor3 = Color3.fromRGB(255, 100, 100) end)
+CloseButton.MouseLeave:Connect(function() CloseButton.TextColor3 = Color3.fromRGB(200, 80, 80) end)
+
+local ExpandButton = Instance.new("TextButton")
+ExpandButton.Parent = TopBar
+ExpandButton.BackgroundTransparency = 1
+ExpandButton.Position = UDim2.new(1, -68, 0, 0)
+ExpandButton.Size = UDim2.new(0, 30, 1, 0)
+ExpandButton.Font = Enum.Font.GothamBold
+ExpandButton.Text = "»"
+ExpandButton.TextColor3 = Color3.fromRGB(150, 155, 170)
+ExpandButton.TextSize = 16
+
+ExpandButton.MouseEnter:Connect(function() ExpandButton.TextColor3 = Color3.fromRGB(220, 220, 240) end)
+ExpandButton.MouseLeave:Connect(function() ExpandButton.TextColor3 = Color3.fromRGB(150, 155, 170) end)
 
 local TabContainer = Instance.new("Frame")
 TabContainer.Parent = MainFrame
-TabContainer.BackgroundColor3 = Color3.fromRGB(25, 27, 33)
+TabContainer.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
 TabContainer.BorderSizePixel = 0
-TabContainer.Position = UDim2.new(0, 0, 0, 30)
-TabContainer.Size = UDim2.new(1, 0, 0, 35)
+TabContainer.Position = UDim2.new(0, 0, 0, 38)
+TabContainer.Size = UDim2.new(1, 0, 0, 44)
 
-local ServerTabBtn = Instance.new("TextButton")
-ServerTabBtn.Parent = TabContainer
-ServerTabBtn.BackgroundColor3 = Color3.fromRGB(114, 137, 218)
-ServerTabBtn.Position = UDim2.new(0, 10, 0, 5)
-ServerTabBtn.Size = UDim2.new(0, 140, 0, 25)
-ServerTabBtn.Font = Enum.Font.GothamBold
-ServerTabBtn.Text = "Serverside Executing"
+local function makeTabButton(parent, text, posX, width, colorActive)
+    local btn = Instance.new("TextButton")
+    btn.Parent = parent
+    btn.BackgroundColor3 = Color3.fromRGB(30, 33, 42)
+    btn.Position = UDim2.new(0, posX, 0, 8)
+    btn.Size = UDim2.new(0, width, 0, 28)
+    btn.Font = Enum.Font.GothamBold
+    btn.Text = text
+    btn.TextColor3 = Color3.fromRGB(160, 165, 180)
+    btn.TextSize = 13
+    btn.AutoButtonColor = false
+    local corner = Instance.new("UICorner", btn)
+    corner.CornerRadius = UDim.new(0, 6)
+    local stroke = Instance.new("UIStroke", btn)
+    stroke.Color = Color3.fromRGB(50, 55, 70)
+    stroke.Thickness = 1
+    stroke.Transparency = 0.6
+    btn.MouseEnter:Connect(function()
+        if btn.BackgroundColor3 ~= colorActive then
+            btn.BackgroundColor3 = Color3.fromRGB(40, 44, 55)
+        end
+    end)
+    btn.MouseLeave:Connect(function()
+        if btn.BackgroundColor3 ~= colorActive then
+            btn.BackgroundColor3 = Color3.fromRGB(30, 33, 42)
+        end
+    end)
+    return btn, corner, stroke
+end
+
+local ServerTabBtn, serverCorner, serverStroke = makeTabButton(TabContainer, "▶  Serverside", 12, 130, Color3.fromRGB(80, 110, 220))
+ServerTabBtn.BackgroundColor3 = Color3.fromRGB(80, 110, 220)
 ServerTabBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-ServerTabBtn.TextSize = 14 -- بزرگ شد
-Instance.new("UICorner", ServerTabBtn).CornerRadius = UDim.new(0, 4)
 
-local ClientTabBtn = Instance.new("TextButton")
-ClientTabBtn.Parent = TabContainer
-ClientTabBtn.BackgroundColor3 = Color3.fromRGB(40, 42, 50)
-ClientTabBtn.Position = UDim2.new(0, 160, 0, 5)
-ClientTabBtn.Size = UDim2.new(0, 140, 0, 25)
-ClientTabBtn.Font = Enum.Font.GothamBold
-ClientTabBtn.Text = "Client Side Executing"
-ClientTabBtn.TextColor3 = Color3.fromRGB(180, 180, 180)
-ClientTabBtn.TextSize = 14 -- بزرگ شد
-Instance.new("UICorner", ClientTabBtn).CornerRadius = UDim.new(0, 4)
+local ClientTabBtn, clientCorner, clientStroke = makeTabButton(TabContainer, "◆  Clientside", 150, 130, Color3.fromRGB(80, 110, 220))
+
+local RemakeBufferBtn = Instance.new("TextButton")
+RemakeBufferBtn.Parent = TabContainer
+RemakeBufferBtn.BackgroundColor3 = Color3.fromRGB(210, 140, 40)
+RemakeBufferBtn.Position = UDim2.new(0, 292, 0, 8)
+RemakeBufferBtn.Size = UDim2.new(0, 100, 0, 28)
+RemakeBufferBtn.Font = Enum.Font.GothamBold
+RemakeBufferBtn.Text = "Analyze Buffer"
+RemakeBufferBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+RemakeBufferBtn.TextSize = 12
+RemakeBufferBtn.Visible = false
+RemakeBufferBtn.AutoButtonColor = false
+local rbCorner = Instance.new("UICorner", RemakeBufferBtn)
+rbCorner.CornerRadius = UDim.new(0, 6)
+local rbStroke = Instance.new("UIStroke", RemakeBufferBtn)
+rbStroke.Color = Color3.fromRGB(240, 170, 60)
+rbStroke.Thickness = 1
+
+local AnalyzeTableBtn = Instance.new("TextButton")
+AnalyzeTableBtn.Parent = TabContainer
+AnalyzeTableBtn.BackgroundColor3 = Color3.fromRGB(60, 160, 90)
+AnalyzeTableBtn.Position = UDim2.new(0, 400, 0, 8)
+AnalyzeTableBtn.Size = UDim2.new(0, 100, 0, 28)
+AnalyzeTableBtn.Font = Enum.Font.GothamBold
+AnalyzeTableBtn.Text = "Analyze Table"
+AnalyzeTableBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+AnalyzeTableBtn.TextSize = 12
+AnalyzeTableBtn.Visible = false
+AnalyzeTableBtn.AutoButtonColor = false
+local atCorner = Instance.new("UICorner", AnalyzeTableBtn)
+atCorner.CornerRadius = UDim.new(0, 6)
+local atStroke = Instance.new("UIStroke", AnalyzeTableBtn)
+atStroke.Color = Color3.fromRGB(80, 200, 120)
+atStroke.Thickness = 1
+
+-- ====== پنل‌های اصلی ======
 
 local RemotesList = Instance.new("ScrollingFrame")
 RemotesList.Parent = MainFrame
-RemotesList.BackgroundColor3 = Color3.fromRGB(22, 24, 28)
-RemotesList.Position = UDim2.new(0, 10, 0, 75)
-RemotesList.Size = UDim2.new(0, 170, 1, -85)
-RemotesList.ScrollBarThickness = 3
+RemotesList.BackgroundColor3 = Color3.fromRGB(18, 20, 24)
+RemotesList.Position = UDim2.new(0, 12, 0, 92)
+RemotesList.Size = UDim2.new(0, 170, 1, -110)
+RemotesList.ScrollBarThickness = 4
+RemotesList.ScrollBarImageColor3 = Color3.fromRGB(60, 65, 85)
 RemotesList.AutomaticCanvasSize = Enum.AutomaticSize.Y
-Instance.new("UICorner", RemotesList).CornerRadius = UDim.new(0, 6)
+RemotesList.CanvasSize = UDim2.new(0, 0, 0, 0)
+RemotesList.BorderSizePixel = 0
+RemotesList.ElasticBehavior = Enum.ElasticBehavior.WhenScrollable
+local remotesCorner = Instance.new("UICorner", RemotesList)
+remotesCorner.CornerRadius = UDim.new(0, 8)
+local remotesStroke = Instance.new("UIStroke", RemotesList)
+remotesStroke.Color = Color3.fromRGB(45, 50, 65)
+remotesStroke.Thickness = 1
+
 local RemotesLayout = Instance.new("UIListLayout", RemotesList)
-RemotesLayout.Padding = UDim.new(0, 5)
+RemotesLayout.Padding = UDim.new(0, 4)
+RemotesLayout.SortOrder = Enum.SortOrder.LayoutOrder
 
 local HistoryPanel = Instance.new("Frame")
 HistoryPanel.Parent = MainFrame
-HistoryPanel.BackgroundColor3 = Color3.fromRGB(22, 24, 28)
-HistoryPanel.Position = UDim2.new(0, 190, 0, 75)
-HistoryPanel.Size = UDim2.new(0, 140, 1, -85)
-Instance.new("UICorner", HistoryPanel).CornerRadius = UDim.new(0, 6)
+HistoryPanel.BackgroundColor3 = Color3.fromRGB(18, 20, 24)
+HistoryPanel.Position = UDim2.new(0, 188, 0, 92)
+HistoryPanel.Size = UDim2.new(0, 140, 1, -110)
+HistoryPanel.BorderSizePixel = 0
+local histCorner = Instance.new("UICorner", HistoryPanel)
+histCorner.CornerRadius = UDim.new(0, 8)
+local histStroke = Instance.new("UIStroke", HistoryPanel)
+histStroke.Color = Color3.fromRGB(45, 50, 65)
+histStroke.Thickness = 1
+
+local HistoryTitle = Instance.new("TextLabel")
+HistoryTitle.Parent = HistoryPanel
+HistoryTitle.BackgroundTransparency = 1
+HistoryTitle.Position = UDim2.new(0, 8, 0, 6)
+HistoryTitle.Size = UDim2.new(1, -16, 0, 20)
+HistoryTitle.Font = Enum.Font.GothamBold
+HistoryTitle.Text = "History"
+HistoryTitle.TextColor3 = Color3.fromRGB(130, 135, 150)
+HistoryTitle.TextSize = 11
+HistoryTitle.TextXAlignment = Enum.TextXAlignment.Left
 
 local HistoryList = Instance.new("ScrollingFrame")
 HistoryList.Parent = HistoryPanel
 HistoryList.BackgroundTransparency = 1
-HistoryList.Position = UDim2.new(0, 0, 0, 25)
-HistoryList.Size = UDim2.new(1, 0, 1, -25)
+HistoryList.Position = UDim2.new(0, 6, 0, 28)
+HistoryList.Size = UDim2.new(1, -12, 1, -34)
 HistoryList.ScrollBarThickness = 3
+HistoryList.ScrollBarImageColor3 = Color3.fromRGB(60, 65, 85)
 HistoryList.AutomaticCanvasSize = Enum.AutomaticSize.Y
-local HistoryLayout = Instance.new("UIListLayout", HistoryList)
-HistoryLayout.Padding = UDim.new(0, 3)
+HistoryList.CanvasSize = UDim2.new(0, 0, 0, 0)
+HistoryList.BorderSizePixel = 0
+HistoryList.ElasticBehavior = Enum.ElasticBehavior.WhenScrollable
+local historyLayout = Instance.new("UIListLayout", HistoryList)
+historyLayout.Padding = UDim.new(0, 3)
+historyLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+local CodeScroll = Instance.new("ScrollingFrame")
+CodeScroll.Parent = MainFrame
+CodeScroll.BackgroundColor3 = Color3.fromRGB(28, 30, 38)
+CodeScroll.Position = UDim2.new(0, 336, 0, 92)
+CodeScroll.Size = UDim2.new(0, 352, 1, -148)
+CodeScroll.BorderSizePixel = 0
+CodeScroll.ScrollBarThickness = 6
+CodeScroll.ScrollBarImageColor3 = Color3.fromRGB(60, 65, 85)
+CodeScroll.ScrollingDirection = Enum.ScrollingDirection.XY
+CodeScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+CodeScroll.AutomaticCanvasSize = Enum.AutomaticSize.XY
+CodeScroll.ElasticBehavior = Enum.ElasticBehavior.WhenScrollable
+local codeCorner = Instance.new("UICorner", CodeScroll)
+codeCorner.CornerRadius = UDim.new(0, 8)
+local codeStroke = Instance.new("UIStroke", CodeScroll)
+codeStroke.Color = Color3.fromRGB(50, 55, 70)
+codeStroke.Thickness = 1
 
 local CodeDisplay = Instance.new("TextLabel")
-CodeDisplay.Parent = MainFrame
-CodeDisplay.BackgroundColor3 = Color3.fromRGB(40, 42, 54)
-CodeDisplay.Position = UDim2.new(0, 340, 0, 75)
-CodeDisplay.Size = UDim2.new(0, 330, 1, -125)
+CodeDisplay.Parent = CodeScroll
+CodeDisplay.BackgroundTransparency = 1
+CodeDisplay.Position = UDim2.new(0, 12, 0, 12)
+CodeDisplay.Size = UDim2.new(0, 0, 0, 0)
 CodeDisplay.Font = Enum.Font.Code
-CodeDisplay.Text = "<font color=\"#7A828B\">-- Server Side Tab Active.\n-- Auto-logging remotes...</font>"
-CodeDisplay.TextColor3 = Color3.fromRGB(248, 248, 242)
-CodeDisplay.TextSize = 15 -- بزرگ شد
+CodeDisplay.Text = '<font color="#7A828B">-- No selection</font>'
+CodeDisplay.TextColor3 = Color3.fromRGB(220, 220, 230)
+CodeDisplay.TextSize = 13
 CodeDisplay.TextXAlignment = Enum.TextXAlignment.Left
 CodeDisplay.TextYAlignment = Enum.TextYAlignment.Top
 CodeDisplay.RichText = true
-CodeDisplay.TextWrapped = true
-Instance.new("UICorner", CodeDisplay).CornerRadius = UDim.new(0, 6)
-local UIPadding = Instance.new("UIPadding", CodeDisplay)
-UIPadding.PaddingTop, UIPadding.PaddingLeft = UDim.new(0, 10), UDim.new(0, 10)
+CodeDisplay.TextWrapped = false
+CodeDisplay.AutomaticSize = Enum.AutomaticSize.XY
 
--- دکمه‌های کنترل
-local CopyButton = Instance.new("TextButton")
-CopyButton.Parent = MainFrame
-CopyButton.BackgroundColor3 = Color3.fromRGB(45, 100, 200)
-CopyButton.Position = UDim2.new(0, 340, 1, -40)
-CopyButton.Size = UDim2.new(0, 70, 0, 30)
-CopyButton.Font = Enum.Font.GothamBold
-CopyButton.Text = "Copy"
-CopyButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-CopyButton.TextSize = 14 -- بزرگ شد
-Instance.new("UICorner", CopyButton).CornerRadius = UDim.new(0, 6)
+-- ====== پنجره تحلیل ======
 
-local ExecuteButton = Instance.new("TextButton")
-ExecuteButton.Parent = MainFrame
-ExecuteButton.BackgroundColor3 = Color3.fromRGB(46, 139, 87)
-ExecuteButton.Position = UDim2.new(0, 420, 1, -40)
-ExecuteButton.Size = UDim2.new(0, 75, 0, 30)
-ExecuteButton.Font = Enum.Font.GothamBold
-ExecuteButton.Text = "Execute"
-ExecuteButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-ExecuteButton.TextSize = 14 -- بزرگ شد
-Instance.new("UICorner", ExecuteButton).CornerRadius = UDim.new(0, 6)
+local BufferWindow = Instance.new("Frame")
+BufferWindow.Name = "AnalysisWindow"
+BufferWindow.Parent = ScreenGui
+BufferWindow.BackgroundColor3 = Color3.fromRGB(28, 30, 38)
+BufferWindow.BorderSizePixel = 0
+BufferWindow.Position = UDim2.new(0.5, -300, 0.5, -220)
+BufferWindow.Size = UDim2.new(0, 600, 0, 440)
+BufferWindow.Visible = false
+BufferWindow.Active = true
+BufferWindow.ClipsDescendants = true
+local bwCorner = Instance.new("UICorner", BufferWindow)
+bwCorner.CornerRadius = UDim.new(0, 12)
+local bwStroke = Instance.new("UIStroke", BufferWindow)
+bwStroke.Color = Color3.fromRGB(70, 75, 95)
+bwStroke.Thickness = 1.5
 
-local SpamButton = Instance.new("TextButton")
-SpamButton.Parent = MainFrame
-SpamButton.BackgroundColor3 = Color3.fromRGB(120, 120, 120)
-SpamButton.Position = UDim2.new(0, 505, 1, -40)
-SpamButton.Size = UDim2.new(0, 85, 0, 30)
-SpamButton.Font = Enum.Font.GothamBold
-SpamButton.Text = "Spam = OFF"
-SpamButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-SpamButton.TextSize = 14 -- بزرگ شد
-Instance.new("UICorner", SpamButton).CornerRadius = UDim.new(0, 6)
+local BWTitleBar = Instance.new("Frame")
+BWTitleBar.Parent = BufferWindow
+BWTitleBar.BackgroundColor3 = Color3.fromRGB(18, 20, 24)
+BWTitleBar.BorderSizePixel = 0
+BWTitleBar.Size = UDim2.new(1, 0, 0, 36)
+local bwTitleCorner = Instance.new("UICorner", BWTitleBar)
+bwTitleCorner.CornerRadius = UDim.new(0, 12)
 
-local ClearDataBtn = Instance.new("TextButton")
-ClearDataBtn.Parent = MainFrame
-ClearDataBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
-ClearDataBtn.Position = UDim2.new(0, 600, 1, -40)
-ClearDataBtn.Size = UDim2.new(0, 70, 0, 30)
-ClearDataBtn.Font = Enum.Font.GothamBold
-ClearDataBtn.Text = "Clear All"
-ClearDataBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-ClearDataBtn.TextSize = 14 -- بزرگ شد
-Instance.new("UICorner", ClearDataBtn).CornerRadius = UDim.new(0, 6)
+local BWTitle = Instance.new("TextLabel")
+BWTitle.Parent = BWTitleBar
+BWTitle.BackgroundTransparency = 1
+BWTitle.Position = UDim2.new(0, 14, 0, 0)
+BWTitle.Size = UDim2.new(1, -60, 1, 0)
+BWTitle.Font = Enum.Font.GothamBold
+BWTitle.Text = "Analysis"
+BWTitle.TextColor3 = Color3.fromRGB(220, 225, 240)
+BWTitle.TextSize = 14
+BWTitle.TextXAlignment = Enum.TextXAlignment.Left
 
-local ExecScrollFrame = Instance.new("ScrollingFrame")
-ExecScrollFrame.Parent = MainFrame
-ExecScrollFrame.BackgroundColor3 = Color3.fromRGB(40, 42, 54)
-ExecScrollFrame.Position = UDim2.new(0, 685, 0, 75)
-ExecScrollFrame.Size = UDim2.new(0, 260, 1, -125)
-ExecScrollFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
-ExecScrollFrame.ScrollBarThickness = 5
-ExecScrollFrame.BorderSizePixel = 0
-ExecScrollFrame.ScrollingDirection = Enum.ScrollingDirection.Y -- جلوگیری از اسکرول چپ و راست
-Instance.new("UICorner", ExecScrollFrame).CornerRadius = UDim.new(0, 6)
+local BWCloseBtn = Instance.new("TextButton")
+BWCloseBtn.Parent = BWTitleBar
+BWCloseBtn.BackgroundTransparency = 1
+BWCloseBtn.Position = UDim2.new(1, -36, 0, 4)
+BWCloseBtn.Size = UDim2.new(0, 28, 0, 28)
+BWCloseBtn.Font = Enum.Font.GothamBold
+BWCloseBtn.Text = "×"
+BWCloseBtn.TextColor3 = Color3.fromRGB(200, 80, 80)
+BWCloseBtn.TextSize = 20
+BWCloseBtn.MouseButton1Click:Connect(function() BufferWindow.Visible = false end)
 
-local ExecTextBox = Instance.new("TextBox")
-ExecTextBox.Parent = ExecScrollFrame
-ExecTextBox.BackgroundTransparency = 1
-ExecTextBox.Size = UDim2.new(1, -10, 1, -10)
-ExecTextBox.Position = UDim2.new(0, 5, 0, 5)
-ExecTextBox.Font = Enum.Font.Code
-ExecTextBox.Text = ""
-ExecTextBox.PlaceholderText = "-- اسکریپت کاستوم شما...\n-- مشکل تایپ و اسکرول حل شد!"
-ExecTextBox.TextColor3 = Color3.fromRGB(248, 248, 242)
-ExecTextBox.TextSize = 15 -- فونت بزرگتر برای تایپ راحت
-ExecTextBox.TextXAlignment = Enum.TextXAlignment.Left
-ExecTextBox.TextYAlignment = Enum.TextYAlignment.Top
-ExecTextBox.ClearTextOnFocus = false
-ExecTextBox.MultiLine = true
-ExecTextBox.TextWrapped = true -- شکسته شدن خودکار خطوط طولانی
+local BWScroll = Instance.new("ScrollingFrame")
+BWScroll.Parent = BufferWindow
+BWScroll.BackgroundColor3 = Color3.fromRGB(34, 36, 45)
+BWScroll.Position = UDim2.new(0, 14, 0, 50)
+BWScroll.Size = UDim2.new(1, -28, 1, -110)
+BWScroll.BorderSizePixel = 0
+BWScroll.ScrollBarThickness = 6
+BWScroll.ScrollBarImageColor3 = Color3.fromRGB(60, 65, 85)
+BWScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+BWScroll.AutomaticCanvasSize = Enum.AutomaticSize.XY
+BWScroll.ScrollingDirection = Enum.ScrollingDirection.XY
+BWScroll.ElasticBehavior = Enum.ElasticBehavior.WhenScrollable
+local bwScrollCorner = Instance.new("UICorner", BWScroll)
+bwScrollCorner.CornerRadius = UDim.new(0, 8)
 
-local function UpdateTextBoxSize()
-    -- از اونجا که TextWrapped فعاله، فقط نیاز داریم ارتفاع رو آپدیت کنیم
-    local textBounds = ExecTextBox.TextBounds
-    local newHeight = math.max(ExecScrollFrame.AbsoluteSize.Y - 10, textBounds.Y + 20)
-    
-    ExecTextBox.Size = UDim2.new(1, -10, 0, newHeight)
-    ExecScrollFrame.CanvasSize = UDim2.new(0, 0, 0, newHeight)
+local BWContent = Instance.new("TextLabel")
+BWContent.Parent = BWScroll
+BWContent.BackgroundTransparency = 1
+BWContent.Position = UDim2.new(0, 12, 0, 12)
+BWContent.Size = UDim2.new(0, 0, 0, 0)
+BWContent.Font = Enum.Font.Code
+BWContent.TextColor3 = Color3.fromRGB(220, 220, 230)
+BWContent.TextSize = 12
+BWContent.TextXAlignment = Enum.TextXAlignment.Left
+BWContent.TextYAlignment = Enum.TextYAlignment.Top
+BWContent.RichText = true
+BWContent.TextWrapped = false
+BWContent.AutomaticSize = Enum.AutomaticSize.XY
+
+local BWCopyBtn = Instance.new("TextButton")
+BWCopyBtn.Parent = BufferWindow
+BWCopyBtn.BackgroundColor3 = Color3.fromRGB(45, 100, 200)
+BWCopyBtn.Position = UDim2.new(1, -214, 1, -42)
+BWCopyBtn.Size = UDim2.new(0, 94, 0, 30)
+BWCopyBtn.Font = Enum.Font.GothamBold
+BWCopyBtn.Text = "Copy"
+BWCopyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+BWCopyBtn.TextSize = 13
+local bwCopyCorner = Instance.new("UICorner", BWCopyBtn)
+bwCopyCorner.CornerRadius = UDim.new(0, 6)
+
+local BWCloseBottomBtn = Instance.new("TextButton")
+BWCloseBottomBtn.Parent = BufferWindow
+BWCloseBottomBtn.BackgroundColor3 = Color3.fromRGB(50, 54, 68)
+BWCloseBottomBtn.Position = UDim2.new(1, -108, 1, -42)
+BWCloseBottomBtn.Size = UDim2.new(0, 94, 0, 30)
+BWCloseBottomBtn.Font = Enum.Font.GothamBold
+BWCloseBottomBtn.Text = "Close"
+BWCloseBottomBtn.TextColor3 = Color3.fromRGB(220, 220, 230)
+BWCloseBottomBtn.TextSize = 13
+local bwCloseBottomCorner = Instance.new("UICorner", BWCloseBottomBtn)
+bwCloseBottomCorner.CornerRadius = UDim.new(0, 6)
+BWCloseBottomBtn.MouseButton1Click:Connect(function() BufferWindow.Visible = false end)
+
+-- ====== توابع کمکی ======
+
+local function escapeStr(s)
+    local out = { '"' }
+    for i = 1, #s do
+        local b = string.byte(s, i)
+        local c = string.char(b)
+        if c == "\\" then out[#out + 1] = "\\\\"
+        elseif c == '"' then out[#out + 1] = '\\"'
+        elseif c == "\n" then out[#out + 1] = "\\n"
+        elseif c == "\r" then out[#out + 1] = "\\r"
+        elseif c == "\t" then out[#out + 1] = "\\t"
+        elseif b < 32 or b == 127 then out[#out + 1] = string.format("\\%03d", b)
+        else out[#out + 1] = c end
+    end
+    out[#out + 1] = '"'
+    return table.concat(out)
 end
 
-ExecTextBox:GetPropertyChangedSignal("TextBounds"):Connect(UpdateTextBoxSize)
+local function num(n)
+    if n ~= n then return "(0/0)" end
+    if n == math.huge then return "math.huge" end
+    if n == -math.huge then return "-math.huge" end
+    if n == math.floor(n) and math.abs(n) < 2^53 then return string.format("%d", n) end
+    return string.format("%.17g", n)
+end
 
-task.spawn(function()
-    task.wait(0.1)
-    UpdateTextBoxSize()
-end)
+local function instancePathParts(inst)
+    if inst == game then return "game", {}, nil end
 
-local CustomExecBtn = Instance.new("TextButton")
-CustomExecBtn.Parent = MainFrame
-CustomExecBtn.BackgroundColor3 = Color3.fromRGB(150, 70, 200)
-CustomExecBtn.Position = UDim2.new(0, 685, 1, -40)
-CustomExecBtn.Size = UDim2.new(0, 65, 0, 30)
-CustomExecBtn.Font = Enum.Font.GothamBold
-CustomExecBtn.Text = "Execute"
-CustomExecBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-CustomExecBtn.TextSize = 14 -- بزرگ شد
-Instance.new("UICorner", CustomExecBtn).CornerRadius = UDim.new(0, 6)
+    local path = {}
+    local cur = inst
+    while cur and cur ~= game do
+        local parent = cur.Parent
+        if not parent then return nil, nil, nil end
+        local sameName = {}
+        for _, sibling in ipairs(parent:GetChildren()) do
+            if sibling.Name == cur.Name then
+                sameName[#sameName + 1] = sibling
+            end
+        end
+        local idx = 1
+        for i, s in ipairs(sameName) do
+            if s == cur then idx = i break end
+        end
+        table.insert(path, 1, {
+            name = cur.Name,
+            index = idx,
+            total = #sameName,
+        })
+        cur = parent
+    end
+
+    if #path == 0 then return "game", {}, nil end
+
+    local rootName = path[1].name
+    local rootExpr
+    local isService = false
+    local ok, svc = pcall(function() return game:FindService(rootName) end)
+    if ok and svc then
+        rootExpr = string.format("game:GetService(%s)", escapeStr(rootName))
+        isService = true
+    else
+        rootExpr = "game"
+    end
+
+    local childPath = {}
+    local startIdx = isService and 2 or 1
+    for i = startIdx, #path do
+        childPath[#childPath + 1] = path[i]
+    end
+
+    return rootExpr, childPath, rootName
+end
+
+local function bufferToCode(buf)
+    local n = buffer.len(buf)
+    local parts = {}
+    for i = 0, n - 1 do parts[#parts + 1] = string.format("\\%03d", buffer.readu8(buf, i)) end
+    return "__mkbuf(\"" .. table.concat(parts) .. "\")"
+end
+
+local MAX_SERIALIZE_DEPTH = 8
+local function serialize(value, depth, seen)
+    depth = depth or 0
+    seen = seen or {}
+    local vt = typeof(value)
+    if vt == "nil" then return "nil", true end
+    if vt == "string" then return escapeStr(value), true end
+    if vt == "number" then return num(value), true end
+    if vt == "boolean" then return value and "true" or "false", true end
+    if vt == "Instance" then
+        local rootExpr, childPath = instancePathParts(value)
+        if not rootExpr then return "nil", false end
+        if not childPath or #childPath == 0 then return rootExpr, true end
+        local pathParts = {}
+        for _, step in ipairs(childPath) do
+            pathParts[#pathParts + 1] = string.format("{name=%s, index=%d}", escapeStr(step.name), step.index)
+        end
+        return string.format("__findExact(%s, {%s})", rootExpr, table.concat(pathParts, ", ")), true
+    end
+    if vt == "EnumItem" then
+        local ok, s = pcall(function() return tostring(value) end)
+        if ok and type(s) == "string" and s:find("^Enum%.") then return s, true end
+        return "nil", false
+    end
+    if vt == "buffer" then
+        local ok, code = pcall(bufferToCode, value)
+        if ok then return code, true end
+        return "nil", false
+    end
+    if vt == "Vector3" then return string.format("Vector3.new(%s, %s, %s)", num(value.X), num(value.Y), num(value.Z)), true end
+    if vt == "Vector2" then return string.format("Vector2.new(%s, %s)", num(value.X), num(value.Y)), true end
+    if vt == "CFrame" then
+        local ok, x, y, z, r00, r01, r02, r10, r11, r12, r20, r21, r22 = pcall(function() return value:GetComponents() end)
+        if ok then
+            return string.format("CFrame.new(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                num(x), num(y), num(z), num(r00), num(r01), num(r02),
+                num(r10), num(r11), num(r12), num(r20), num(r21), num(r22)), true
+        end
+        return "nil", false
+    end
+    if vt == "Color3" then return string.format("Color3.new(%s, %s, %s)", num(value.R), num(value.G), num(value.B)), true end
+    if vt == "BrickColor" then return string.format("BrickColor.new(%d)", value.Number), true end
+    if vt == "UDim" then return string.format("UDim.new(%s, %s)", num(value.Scale), num(value.Offset)), true end
+    if vt == "UDim2" then return string.format("UDim2.new(%s, %s, %s, %s)", num(value.X.Scale), num(value.X.Offset), num(value.Y.Scale), num(value.Y.Offset)), true end
+    if vt == "NumberRange" then return string.format("NumberRange.new(%s, %s)", num(value.Min), num(value.Max)), true end
+    if vt == "Rect" then return string.format("Rect.new(%s, %s, %s, %s)", num(value.Min.X), num(value.Min.Y), num(value.Max.X), num(value.Max.Y)), true end
+    if vt == "Ray" then
+        local origin = serialize(value.Origin, depth + 1, seen)
+        local direction = serialize(value.Direction, depth + 1, seen)
+        return string.format("Ray.new(%s, %s)", origin, direction), true
+    end
+    if vt == "DateTime" then return string.format("DateTime.fromUnixTimestampMillis(%d)", value.UnixTimestampMillis), true end
+    if vt == "NumberSequence" then
+        local kps = {}
+        for _, kp in ipairs(value.Keypoints) do
+            kps[#kps + 1] = string.format("NumberSequenceKeypoint.new(%s, %s, %s)", num(kp.Time), num(kp.Value), num(kp.Envelope))
+        end
+        return "NumberSequence.new({" .. table.concat(kps, ", ") .. "})", true
+    end
+    if vt == "ColorSequence" then
+        local kps = {}
+        for _, kp in ipairs(value.Keypoints) do
+            kps[#kps + 1] = string.format("ColorSequenceKeypoint.new(%s, Color3.new(%s, %s, %s))", num(kp.Time), num(kp.Value.R), num(kp.Value.G), num(kp.Value.B))
+        end
+        return "ColorSequence.new({" .. table.concat(kps, ", ") .. "})", true
+    end
+    if vt == "table" then
+        if depth >= MAX_SERIALIZE_DEPTH then return "nil", false end
+        if seen[value] then return "nil", false end
+        seen[value] = true
+        local fields, exact = {}, true
+        local ok = pcall(function()
+            for k, v in pairs(value) do
+                local kc, kok = serialize(k, depth + 1, seen)
+                local vc, vok = serialize(v, depth + 1, seen)
+                if kok and vok and kc ~= "nil" then
+                    fields[#fields + 1] = string.format("[%s] = %s", kc, vc)
+                else exact = false end
+            end
+        end)
+        seen[value] = nil
+        if not ok then return "nil", false end
+        return "{" .. table.concat(fields, ", ") .. "}", exact
+    end
+    return "nil", false
+end
+
+local function GenerateCodeString(side, remote, args, method, argc)
+    argc = argc or args.n or #args
+
+    local argLines = {}
+    local hasBuffer = false
+    for i = 1, argc do
+        local code, exact = serialize(args[i], 0, {})
+        if typeof(args[i]) == "buffer" then hasBuffer = true end
+        if not exact then
+            argLines[#argLines + 1] = string.format("    [%d] = nil, -- [!] not exact (%s)", i, tostring(typeof(args[i])))
+        else
+            argLines[#argLines + 1] = string.format("    [%d] = %s,", i, code)
+        end
+    end
+
+    local rootExpr, childPath = instancePathParts(remote)
+    if not rootExpr then return "-- remote not found" end
+
+    local remotePath = rootExpr
+    if childPath and #childPath > 0 then
+        local parts = {}
+        for _, step in ipairs(childPath) do
+            if step.name:match("^[%a_][%w_]*$") then
+                parts[#parts + 1] = "." .. step.name
+            else
+                parts[#parts + 1] = string.format(":FindFirstChild(%s)", escapeStr(step.name))
+            end
+        end
+        remotePath = rootExpr .. table.concat(parts)
+    end
+
+    local out = {}
+
+    out[#out + 1] = "local function __findExact(root, path)"
+    out[#out + 1] = "    local node = root"
+    out[#out + 1] = "    for _, step in ipairs(path) do"
+    out[#out + 1] = "        if node == nil then return nil end"
+    out[#out + 1] = "        local matches = {}"
+    out[#out + 1] = "        for _, child in ipairs(node:GetChildren()) do"
+    out[#out + 1] = "            if child.Name == step.name then"
+    out[#out + 1] = "                matches[#matches + 1] = child"
+    out[#out + 1] = "            end"
+    out[#out + 1] = "        end"
+    out[#out + 1] = "        if #matches == 0 then return nil end"
+    out[#out + 1] = "        node = matches[step.index] or matches[1]"
+    out[#out + 1] = "    end"
+    out[#out + 1] = "    return node"
+    out[#out + 1] = "end"
+    out[#out + 1] = ""
+
+    if hasBuffer then
+        out[#out + 1] = "local __mkbuf = function(s)"
+        out[#out + 1] = "    local b = buffer.create(#s)"
+        out[#out + 1] = "    for i = 1, #s do buffer.writeu8(b, i - 1, string.byte(s, i)) end"
+        out[#out + 1] = "    return b"
+        out[#out + 1] = "end"
+        out[#out + 1] = ""
+    end
+
+    out[#out + 1] = "local args = {"
+    out[#out + 1] = table.concat(argLines, "\n")
+    out[#out + 1] = "}"
+    out[#out + 1] = ""
+
+    local callArgs = string.format("table.unpack(args, 1, %d)", argc)
+    if side == "Server" then
+        if method == "InvokeServer" then
+            out[#out + 1] = string.format("%s:InvokeServer(%s)", remotePath, callArgs)
+        else
+            out[#out + 1] = string.format("%s:FireServer(%s)", remotePath, callArgs)
+        end
+    else
+        out[#out + 1] = string.format("firesignal(%s.OnClientEvent, %s)", remotePath, callArgs)
+    end
+
+    return table.concat(out, "\n")
+end
 
 local function ApplySyntaxHighlighting(codeString)
     local highlighted = codeString:gsub("<", "&lt;"):gsub(">", "&gt;")
-    local cKeyword, cString, cNumber, cMethod = "#FF79C6", "#F1FA8C", "#BD93F9", "#50FA7B"
+    local cKeyword, cString, cNumber, cMethod = "#C792EA", "#C3E88D", "#F78C6C", "#82AAFF"
     highlighted = highlighted:gsub('("[^"]*")', '<font color="'..cString..'">%1</font>')
     highlighted = highlighted:gsub("([%s%[,=])(%d+%.?%d*)([%s%],;])", "%1<font color=\""..cNumber.."\">%2</font>%3")
-    highlighted = highlighted:gsub("^(%d+%.?%d*)([%s%],;])", "<font color=\""..cNumber.."\">%1</font>%2")
     highlighted = highlighted:gsub("(FireServer)", '<font color="'..cMethod..'">%1</font>')
     highlighted = highlighted:gsub("(InvokeServer)", '<font color="'..cMethod..'">%1</font>')
-    local keywords = {"local", "function", "return", "if", "then", "else", "end", "for", "while", "do", "in", "and", "or", "not", "true", "false", "nil", "unpack"}
+    local keywords = {"local","function","return","if","then","else","end","for","while","do","in","and","or","not","true","false","nil","unpack"}
     for _, kw in pairs(keywords) do
         highlighted = highlighted:gsub("([^%a_])("..kw..")([^%a_])", "%1<font color=\""..cKeyword.."\">%2</font>%3")
     end
     return highlighted
 end
 
-local function getPathToInstance(instance)
-    local path = {}
-    local current = instance
-    while current and current ~= game do
-        local name = current.Name
-        if name:match("%s") or name:match("^%d") then name = '["' .. name .. '"]'
-        elseif name:sub(1, 4) == "Game" then name = "game" .. name:sub(5) end
-        table.insert(path, 1, name)
-        current = current.Parent
+local function AnalyzeTable(tbl)
+    if typeof(tbl) ~= "table" then return "Not a table.", "" end
+
+    local lines = {}
+    local count = 0
+
+    local function serializeValue(v, depth)
+        local vt = typeof(v)
+        local prefix = string.rep("  ", depth)
+        if vt == "string" then
+            return string.format('%s"%s"', prefix, v:gsub('"', '\\"'))
+        elseif vt == "number" then
+            return prefix .. tostring(v)
+        elseif vt == "boolean" then
+            return prefix .. tostring(v)
+        elseif vt == "nil" then
+            return prefix .. "nil"
+        elseif vt == "Instance" then
+            local rootExpr, childPath = instancePathParts(v)
+            if childPath and #childPath > 0 then
+                local parts = {}
+                for _, step in ipairs(childPath) do
+                    parts[#parts + 1] = string.format("{name=%s, index=%d}", escapeStr(step.name), step.index)
+                end
+                return prefix .. "__findExact(" .. (rootExpr or "game") .. ", {" .. table.concat(parts, ", ") .. "})"
+            end
+            return prefix .. (rootExpr or "nil")
+        elseif vt == "Color3" then
+            return string.format("%sColor3.new(%s, %s, %s)", prefix, num(v.R), num(v.G), num(v.B))
+        elseif vt == "Vector3" then
+            return string.format("%sVector3.new(%s, %s, %s)", prefix, num(v.X), num(v.Y), num(v.Z))
+        elseif vt == "Vector2" then
+            return string.format("%sVector2.new(%s, %s)", prefix, num(v.X), num(v.Y))
+        elseif vt == "CFrame" then
+            return prefix .. "CFrame"
+        elseif vt == "buffer" then
+            return prefix .. "buffer (len=" .. buffer.len(v) .. ")"
+        elseif vt == "table" then
+            local sub = {}
+            for k2, v2 in pairs(v) do
+                local k2Str = typeof(k2) == "string" and ('"' .. k2 .. '"') or tostring(k2)
+                sub[#sub + 1] = string.format("%s  [%s] = %s", prefix, k2Str, serializeValue(v2, depth + 2):gsub("^%s+", ""))
+            end
+            return prefix .. "{\n" .. table.concat(sub, ",\n") .. "\n" .. prefix .. "}"
+        else
+            return prefix .. tostring(vt) .. ": " .. tostring(v)
+        end
     end
-    return table.concat(path, ".")
+
+    for k, v in pairs(tbl) do
+        count = count + 1
+        local kStr = typeof(k) == "string" and ('"' .. k .. '"') or tostring(k)
+        lines[#lines + 1] = string.format("  [%s] = %s", kStr, serializeValue(v, 1):gsub("^%s+", ""))
+    end
+
+    local summary = string.format(
+        '<font color="#FFFFFF"><b>Table Info</b></font>\n' ..
+        '  <font color="#9CA3AF">Total keys:</font> <b>%d</b>\n\n' ..
+        '<font color="#FFFFFF"><b>Contents</b></font>\n<font color="#D1D5DB">{\n%s\n}</font>',
+        count, table.concat(lines, ",\n")
+    )
+
+    local luaCode = "{\n" .. table.concat(lines, ",\n") .. "\n}"
+
+    return summary, luaCode
 end
 
-local function formatValue(value)
-    if typeof(value) == "string" then return string.format("%q", value)
-    elseif typeof(value) == "number" then return tostring(value)
-    elseif typeof(value) == "boolean" then return value and "true" or "false"
-    elseif typeof(value) == "Instance" then return getPathToInstance(value)
-    elseif typeof(value) == "Vector3" then return string.format("Vector3.new(%f, %f, %f)", value.X, value.Y, value.Z)
-    else return string.format("%q", tostring(value)) end
+local function AnalyzeBuffer(buf)
+    if typeof(buf) ~= "buffer" then return "Not a buffer.", "", "" end
+    local n = buffer.len(buf)
+    if n == 0 then return "Buffer is empty.", "", "" end
+
+    local bytes = {}
+    for i = 0, n - 1 do bytes[#bytes + 1] = buffer.readu8(buf, i) end
+
+    local hexLines = {}
+    for i = 1, n, 16 do
+        local hexPart, asciiPart = {}, {}
+        for j = 0, 15 do
+            local idx = i + j
+            if idx <= n then
+                local b = bytes[idx]
+                hexPart[#hexPart + 1] = string.format("%02X", b)
+                if b >= 32 and b <= 126 then
+                    asciiPart[#asciiPart + 1] = string.char(b)
+                else
+                    asciiPart[#asciiPart + 1] = "."
+                end
+            else
+                hexPart[#hexPart + 1] = "  "
+                asciiPart[#asciiPart + 1] = " "
+            end
+        end
+        hexLines[#hexLines + 1] = string.format("%04X  %s  |%s|", i - 1, table.concat(hexPart, " "), table.concat(asciiPart))
+    end
+
+    local printable, nonPrintable, zeros = 0, 0, 0
+    for _, b in ipairs(bytes) do
+        if b == 0 then zeros = zeros + 1
+        elseif b >= 32 and b <= 126 then printable = printable + 1
+        else nonPrintable = nonPrintable + 1 end
+    end
+
+    local int32s = {}
+    if n >= 4 then
+        local count = math.min(math.floor(n / 4), 8)
+        for i = 0, count - 1 do
+            local v = buffer.readu32(buf, i * 4)
+            int32s[#int32s + 1] = string.format("  [offset %d] = %d (0x%X)", i * 4, v, v)
+        end
+    end
+
+    local escape = {}
+    for _, b in ipairs(bytes) do escape[#escape + 1] = string.format("\\%03d", b) end
+    local luaCode = string.format([[local __mkbuf = function(s)
+    local b = buffer.create(#s)
+    for i = 1, #s do buffer.writeu8(b, i - 1, string.byte(s, i)) end
+    return b
 end
 
-local function GenerateCodeString(side, remote, args, method)
-    local formattedArgs = {}
-    for i, arg in ipairs(args) do formattedArgs[i] = string.format("[%d] = %s", i, formatValue(arg)) end
-    local argsString = table.concat(formattedArgs, ",\n    ")
-    local fullPath = getPathToInstance(remote)
-    if side == "Server" then
-        return string.format("local args = {\n    %s\n}\n\n%s:%s(unpack(args))", argsString, fullPath, method)
-    else
-        return string.format("local args = {\n    %s\n}\n\nfiresignal(%s.OnClientEvent, unpack(args))", argsString, fullPath)
+local buf = __mkbuf("%s")]], table.concat(escape))
+
+    local summary = string.format(
+        '<font color="#FFFFFF"><b>Buffer Info</b></font>\n' ..
+        '  <font color="#9CA3AF">Length:</font> <b>%d bytes</b>\n' ..
+        '  <font color="#9CA3AF">Printable:</font> %d  |  <font color="#9CA3AF">Non-printable:</font> %d  |  <font color="#9CA3AF">Zeros:</font> %d\n' ..
+        '  <font color="#9CA3AF">First 4 bytes (int32):</font> <b>%s</b>\n\n' ..
+        '<font color="#FFFFFF"><b>Hex Dump (little-endian)</b></font>\n<font color="#D1D5DB">%s</font>\n\n' ..
+        '<font color="#FFFFFF"><b>Possible int32 values</b></font>\n<font color="#D1D5DB">%s</font>',
+        n, printable, nonPrintable, zeros,
+        n >= 4 and tostring(buffer.readu32(buf, 0)) or "N/A",
+        table.concat(hexLines, "\n"),
+        #int32s > 0 and table.concat(int32s, "\n") or "  (too short)"
+    )
+    return summary, luaCode, table.concat(escape)
+end
+
+-- ====== انتخاب‌ها ======
+
+local function ResetSelection()
+    SelectedRemote = nil
+    SelectedLogRef = nil
+    SelectedLogIndex = -1
+    SelectedArgs = {}
+    SelectedArgc = 0
+    SelectedMethod = ""
+    _G.RawCode = ""
+    CurrentBufferRef = nil
+    CurrentTableRef = nil
+    RemakeBufferBtn.Visible = false
+    AnalyzeTableBtn.Visible = false
+    BufferWindow.Visible = false
+    CodeDisplay.Text = '<font color="#7A828B">-- No selection</font>'
+end
+
+local function UpdateAnalyzeButtons()
+    CurrentBufferRef = nil
+    CurrentTableRef = nil
+    RemakeBufferBtn.Visible = false
+    AnalyzeTableBtn.Visible = false
+
+    if not SelectedArgs or not SelectedArgc or SelectedArgc < 1 then return end
+
+    for i = 1, SelectedArgc do
+        if typeof(SelectedArgs[i]) == "buffer" then
+            CurrentBufferRef = SelectedArgs[i]
+            RemakeBufferBtn.Visible = true
+            break
+        end
+    end
+
+    if not CurrentBufferRef then
+        for i = 1, SelectedArgc do
+            if typeof(SelectedArgs[i]) == "table" then
+                CurrentTableRef = SelectedArgs[i]
+                AnalyzeTableBtn.Visible = true
+                break
+            end
+        end
     end
 end
+
+RemakeBufferBtn.MouseButton1Click:Connect(function()
+    if not CurrentBufferRef or typeof(CurrentBufferRef) ~= "buffer" then
+        warn("[RemoteSpy] هیچ بافری انتخاب نشده.")
+        return
+    end
+    local summary, luaCode, escape = AnalyzeBuffer(CurrentBufferRef)
+    BWTitle.Text = "Buffer Analysis"
+    BWContent.Text = summary
+    BWContent:SetAttribute("LuaCode", luaCode)
+    BufferWindow.Visible = true
+end)
+
+AnalyzeTableBtn.MouseButton1Click:Connect(function()
+    if not CurrentTableRef or typeof(CurrentTableRef) ~= "table" then
+        warn("[RemoteSpy] هیچ table ای انتخاب نشده.")
+        return
+    end
+    local summary, rawText = AnalyzeTable(CurrentTableRef)
+    BWTitle.Text = "Table Analysis"
+    BWContent.Text = summary
+    BWContent:SetAttribute("LuaCode", rawText)
+    BufferWindow.Visible = true
+end)
+
+BWCopyBtn.MouseButton1Click:Connect(function()
+    local code = BWContent:GetAttribute("LuaCode")
+    if code and code ~= "" then
+        local ok, err = pcall(function() _setclipboard(code) end)
+        if ok then
+            BWCopyBtn.Text = "Copied!"
+            task.delay(1.5, function() BWCopyBtn.Text = "Copy" end)
+        else
+            warn("[RemoteSpy] کپی نشد: " .. tostring(err))
+        end
+    end
+end)
 
 local function LoadHistory(remote)
-    for _, child in pairs(HistoryList:GetChildren()) do if child:IsA("TextButton") then child:Destroy() end end
+    for _, child in pairs(HistoryList:GetChildren()) do
+        if child:IsA("TextButton") then child:Destroy() end
+    end
     local entry = SpyData[CurrentTab][remote]
     if not entry then return end
-    
     local logs = entry.Logs
-    for i = #logs, 1, -1 do
+    local total = #logs
+
+    for i = total, 1, -1 do
         local log = logs[i]
         local TimeBtn = Instance.new("TextButton")
         TimeBtn.Parent = HistoryList
-        TimeBtn.BackgroundColor3 = Color3.fromRGB(35, 37, 43)
+        TimeBtn.BackgroundColor3 = Color3.fromRGB(30, 33, 42)
         TimeBtn.BorderSizePixel = 0
-        TimeBtn.Size = UDim2.new(1, -6, 0, 22)
+        TimeBtn.Size = UDim2.new(1, -4, 0, 24)
         TimeBtn.Font = Enum.Font.Gotham
-        TimeBtn.Text = " 🕒 " .. log.Time
-        TimeBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
-        TimeBtn.TextSize = 13 -- بزرگ شد
+        TimeBtn.Text = "● " .. log.Time
+        TimeBtn.TextColor3 = Color3.fromRGB(170, 175, 190)
+        TimeBtn.TextSize = 12
         TimeBtn.TextXAlignment = Enum.TextXAlignment.Left
-        Instance.new("UICorner", TimeBtn).CornerRadius = UDim.new(0, 4)
-        
+        TimeBtn.AutoButtonColor = false
+        TimeBtn.LayoutOrder = total - i + 1
+        local btnCorner = Instance.new("UICorner", TimeBtn)
+        btnCorner.CornerRadius = UDim.new(0, 4)
+
+        if SelectedRemote == remote and SelectedLogRef == log then
+            TimeBtn.BackgroundColor3 = Color3.fromRGB(70, 90, 160)
+            TimeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        end
+
         TimeBtn.MouseButton1Click:Connect(function()
             _G.RawCode = log.Code
             SelectedArgs = log.Args
+            SelectedArgc = log.ArgCount or (log.Args and log.Args.n) or 0
             SelectedMethod = log.Method
+            SelectedLogIndex = i
+            SelectedLogRef = log
             CodeDisplay.Text = ApplySyntaxHighlighting(log.Code)
-            for _, btn in pairs(HistoryList:GetChildren()) do if btn:IsA("TextButton") then btn.BackgroundColor3 = Color3.fromRGB(35, 37, 43) end end
-            TimeBtn.BackgroundColor3 = Color3.fromRGB(80, 100, 180)
+            for _, btn in pairs(HistoryList:GetChildren()) do
+                if btn:IsA("TextButton") then 
+                    btn.BackgroundColor3 = Color3.fromRGB(30, 33, 42)
+                    btn.TextColor3 = Color3.fromRGB(170, 175, 190)
+                end
+            end
+            TimeBtn.BackgroundColor3 = Color3.fromRGB(70, 90, 160)
+            TimeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+            UpdateAnalyzeButtons()
         end)
+    end
+
+    if SelectedRemote == remote and SelectedLogRef then
+        CodeDisplay.Text = ApplySyntaxHighlighting(SelectedLogRef.Code)
     end
 end
 
 local function BuildRemoteButton(remote, entry)
     if RemotesList:FindFirstChild(entry.ID) then return end
-    
+
+    RemoteOrderCounter = RemoteOrderCounter + 1
+
     local RemoteBtn = Instance.new("TextButton")
     RemoteBtn.Name = entry.ID
     RemoteBtn.Parent = RemotesList
-    RemoteBtn.BackgroundColor3 = (SelectedRemote == remote) and Color3.fromRGB(60, 65, 80) or Color3.fromRGB(35, 37, 45)
+    RemoteBtn.BackgroundColor3 = (SelectedRemote == remote) and Color3.fromRGB(70, 90, 160) or Color3.fromRGB(30, 33, 42)
     RemoteBtn.BorderSizePixel = 0
-    RemoteBtn.Size = UDim2.new(1, -10, 0, 25)
+    RemoteBtn.Size = UDim2.new(1, -4, 0, 30)
     RemoteBtn.Font = Enum.Font.Gotham
-    RemoteBtn.Text = " " .. entry.Name
-    RemoteBtn.TextColor3 = Color3.fromRGB(220, 220, 220)
-    RemoteBtn.TextSize = 14 -- بزرگ شد
-    RemoteBtn.TextXAlignment = Enum.TextXAlignment.Left
-    Instance.new("UICorner", RemoteBtn).CornerRadius = UDim.new(0, 4)
-    
+    RemoteBtn.Text = ""
+    RemoteBtn.LayoutOrder = RemoteOrderCounter
+    RemoteBtn.AutoButtonColor = false
+    local remoteCorner = Instance.new("UICorner", RemoteBtn)
+    remoteCorner.CornerRadius = UDim.new(0, 6)
+
+    local TypeIcon = Instance.new("TextLabel")
+    TypeIcon.Name = "TypeIcon"
+    TypeIcon.Parent = RemoteBtn
+    TypeIcon.BackgroundTransparency = 0.4
+    TypeIcon.Position = UDim2.new(0, 4, 0, 3)
+    TypeIcon.Size = UDim2.new(0, 20, 1, -6)
+    TypeIcon.Font = Enum.Font.GothamBold
+    TypeIcon.TextSize = 10
+    TypeIcon.TextXAlignment = Enum.TextXAlignment.Center
+    TypeIcon.TextYAlignment = Enum.TextYAlignment.Center
+    TypeIcon.ZIndex = 2
+    local iconCorner = Instance.new("UICorner", TypeIcon)
+    iconCorner.CornerRadius = UDim.new(0, 4)
+    if entry.ClassName == "RemoteFunction" then
+        TypeIcon.Text = "F"
+        TypeIcon.TextColor3 = Color3.fromRGB(255, 200, 100)
+        TypeIcon.BackgroundColor3 = Color3.fromRGB(50, 40, 25)
+    else
+        TypeIcon.Text = "E"
+        TypeIcon.TextColor3 = Color3.fromRGB(120, 160, 230)
+        TypeIcon.BackgroundColor3 = Color3.fromRGB(25, 35, 55)
+    end
+
+    local NameLabel = Instance.new("TextLabel")
+    NameLabel.Name = "NameLabel"
+    NameLabel.Parent = RemoteBtn
+    NameLabel.BackgroundTransparency = 1
+    NameLabel.Position = UDim2.new(0, 30, 0, 0)
+    NameLabel.Size = UDim2.new(1, -70, 1, 0)
+    NameLabel.Font = Enum.Font.Gotham
+    NameLabel.Text = entry.Name
+    NameLabel.TextColor3 = Color3.fromRGB(220, 225, 240)
+    NameLabel.TextSize = 12
+    NameLabel.TextXAlignment = Enum.TextXAlignment.Left
+    NameLabel.TextTruncate = Enum.TextTruncate.AtEnd
+    NameLabel.ZIndex = 1
+
     local CountBadge = Instance.new("TextLabel")
     CountBadge.Name = "CountBadge"
     CountBadge.Parent = RemoteBtn
     CountBadge.BackgroundTransparency = 1
-    CountBadge.Size = UDim2.new(0, 30, 1, 0)
-    CountBadge.Position = UDim2.new(1, -35, 0, 0)
+    CountBadge.Size = UDim2.new(0, 35, 1, 0)
+    CountBadge.Position = UDim2.new(1, -40, 0, 0)
     CountBadge.Font = Enum.Font.GothamBold
     CountBadge.Text = "x" .. tostring(entry.Count)
-    CountBadge.TextColor3 = Color3.fromRGB(114, 137, 218)
-    CountBadge.TextSize = 13 -- بزرگ شد
+    CountBadge.TextColor3 = Color3.fromRGB(120, 160, 230)
+    CountBadge.TextSize = 11
     CountBadge.TextXAlignment = Enum.TextXAlignment.Right
-    
+    CountBadge.ZIndex = 2
+
     RemoteBtn.MouseButton1Click:Connect(function()
         SelectedRemote = remote
+        SelectedLogRef = nil
+        SelectedLogIndex = -1
         if #entry.Logs > 0 then
-            local lastLog = entry.Logs[#entry.Logs]
+            local lastIndex = #entry.Logs
+            local lastLog = entry.Logs[lastIndex]
             _G.RawCode = lastLog.Code
             SelectedArgs = lastLog.Args
+            SelectedArgc = lastLog.ArgCount or (lastLog.Args and lastLog.Args.n) or 0
             SelectedMethod = lastLog.Method
+            SelectedLogIndex = lastIndex
+            SelectedLogRef = lastLog
             CodeDisplay.Text = ApplySyntaxHighlighting(lastLog.Code)
         end
-        for _, btn in pairs(RemotesList:GetChildren()) do 
-            if btn:IsA("TextButton") then btn.BackgroundColor3 = Color3.fromRGB(35, 37, 45) end 
+        for _, btn in pairs(RemotesList:GetChildren()) do
+            if btn:IsA("TextButton") then btn.BackgroundColor3 = Color3.fromRGB(30, 33, 42) end
         end
-        RemoteBtn.BackgroundColor3 = Color3.fromRGB(60, 65, 80)
+        RemoteBtn.BackgroundColor3 = Color3.fromRGB(70, 90, 160)
         LoadHistory(remote)
+        UpdateAnalyzeButtons()
     end)
 end
 
 local function SwitchTab(tabName)
     CurrentTab = tabName
-    SelectedRemote = nil
-    for _, child in pairs(RemotesList:GetChildren()) do if child:IsA("TextButton") then child:Destroy() end end
-    for _, child in pairs(HistoryList:GetChildren()) do if child:IsA("TextButton") then child:Destroy() end end
-    for remote, entry in pairs(SpyData[CurrentTab]) do BuildRemoteButton(remote, entry) end
+    IsSpamming = false
+    IsCustomSpamming = false
+    ResetSelection()
+    for _, child in pairs(RemotesList:GetChildren()) do
+        if child:IsA("TextButton") then child:Destroy() end
+    end
+    for _, child in pairs(HistoryList:GetChildren()) do
+        if child:IsA("TextButton") then child:Destroy() end
+    end
+    for remote, entry in pairs(SpyData[CurrentTab]) do
+        BuildRemoteButton(remote, entry)
+    end
 end
 
 RunService.Heartbeat:Connect(function()
@@ -477,7 +1099,10 @@ RunService.Heartbeat:Connect(function()
                 else
                     local badge = existingBtn:FindFirstChild("CountBadge")
                     if badge then badge.Text = "x" .. tostring(data.entry.Count) end
-                    if SelectedRemote == data.remote then LoadHistory(data.remote) end
+                    if SelectedRemote == data.remote then
+                        existingBtn.BackgroundColor3 = Color3.fromRGB(70, 90, 160)
+                        LoadHistory(data.remote)
+                    end
                 end
             end
         end
@@ -490,18 +1115,40 @@ local function LogEvent(side, remote, args, method)
     if not db[remote] then
         RemoteIDCounter = RemoteIDCounter + 1
         local success, rName = pcall(function() return remote.Name end)
-        db[remote] = { ID = "Remote_" .. tostring(RemoteIDCounter), Name = success and rName or "UnknownRemote", Count = 0, Logs = {} }
+        local success2, rClass = pcall(function() return remote.ClassName end)
+        db[remote] = {
+            ID = "Remote_" .. tostring(RemoteIDCounter),
+            Name = success and rName or "UnknownRemote",
+            ClassName = success2 and rClass or "RemoteEvent",
+            Count = 0,
+            Logs = {}
+        }
     end
-    
     local entry = db[remote]
     entry.Count = entry.Count + 1
-    if #entry.Logs > 50 then table.remove(entry.Logs, 1) end
-    
-    table.insert(entry.Logs, {
+
+    if #entry.Logs >= 50 then
+        local removed = table.remove(entry.Logs, 1)
+        if SelectedLogRef == removed then
+            SelectedLogRef = nil
+            SelectedLogIndex = -1
+        end
+    end
+
+    local argc = args.n or #args
+    local fullCode = GenerateCodeString(side, remote, args, method, argc)
+    local newLog = {
         Time = os.date("%H:%M:%S"),
-        Code = GenerateCodeString(side, remote, args, method),
-        Args = args, Method = method
-    })
+        Code = fullCode,
+        Args = args, Method = method, ArgCount = argc
+    }
+    table.insert(entry.Logs, newLog)
+
+    if SelectedRemote == remote and SelectedLogRef == nil and #entry.Logs > 0 then
+        SelectedLogRef = newLog
+        SelectedLogIndex = #entry.Logs
+    end
+
     table.insert(UIUpdateQueue, {side = side, remote = remote, entry = entry})
 end
 
@@ -510,43 +1157,35 @@ if hookmetamethod then
     pcall(function()
         oldNamecall = hookmetamethod(game, "__namecall", _newcclosure(function(self, ...)
             local method = tostring(_getnamecallmethod())
-            
             if method == "PromptProductPurchase" or method == "PromptGamePassPurchase" or method == "PromptPurchase" then
                 local func = self[method]
                 return func(self, ...)
             end
-            
-            if method ~= "FireServer" and method ~= "InvokeServer" then
-                return oldNamecall(self, ...)
-            end
-            
+            if method ~= "FireServer" and method ~= "InvokeServer" then return oldNamecall(self, ...) end
             if not _checkcaller() then
                 if typeof(self) == "Instance" then
                     local className = self.ClassName
-                    
                     if method == "FireServer" and className == "RemoteEvent" then
-                        local args = {...}
+                        local args = pack(...)
                         task.spawn(function() pcall(function() LogEvent("Server", self, args, method) end) end)
-                        
                     elseif method == "InvokeServer" and className == "RemoteFunction" then
-                        local args = {...}
+                        local args = pack(...)
                         task.spawn(function() pcall(function() LogEvent("Server", self, args, method) end) end)
                     end
                 end
             end
-            
             return oldNamecall(self, ...)
         end))
     end)
 else
-    warn("Your executor does not support hookmetamethod. Server Side executing cannot be logged.")
+    warn("Your executor does not support hookmetamethod.")
 end
 
 local function wrapRemotes(folder)
     for _, obj in ipairs(folder:GetDescendants()) do
         if obj:IsA("RemoteEvent") then
             obj.OnClientEvent:Connect(function(...)
-                local args = {...}
+                local args = pack(...)
                 pcall(function() LogEvent("Client", obj, args, "OnClientEvent") end)
             end)
         end
@@ -556,17 +1195,164 @@ for _, f in ipairs({game.ReplicatedStorage, game.StarterGui, game.StarterPack, g
     pcall(function() wrapRemotes(f) end)
 end
 
+-- ====== دکمه‌های پایین ======
+
+local CopyButton = Instance.new("TextButton")
+CopyButton.Parent = MainFrame
+CopyButton.BackgroundColor3 = Color3.fromRGB(45, 100, 200)
+CopyButton.Position = UDim2.new(0, 336, 1, -40)
+CopyButton.Size = UDim2.new(0, 80, 0, 30)
+CopyButton.Font = Enum.Font.GothamBold
+CopyButton.Text = "Copy"
+CopyButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CopyButton.TextSize = 13
+CopyButton.AutoButtonColor = false
+local copyCorner = Instance.new("UICorner", CopyButton)
+copyCorner.CornerRadius = UDim.new(0, 6)
+CopyButton.MouseEnter:Connect(function() CopyButton.BackgroundColor3 = Color3.fromRGB(70, 130, 230) end)
+CopyButton.MouseLeave:Connect(function() CopyButton.BackgroundColor3 = Color3.fromRGB(45, 100, 200) end)
+
+local ExecuteButton = Instance.new("TextButton")
+ExecuteButton.Parent = MainFrame
+ExecuteButton.BackgroundColor3 = Color3.fromRGB(46, 139, 87)
+ExecuteButton.Position = UDim2.new(0, 421, 1, -40)
+ExecuteButton.Size = UDim2.new(0, 85, 0, 30)
+ExecuteButton.Font = Enum.Font.GothamBold
+ExecuteButton.Text = "Execute"
+ExecuteButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ExecuteButton.TextSize = 13
+ExecuteButton.AutoButtonColor = false
+local execCorner = Instance.new("UICorner", ExecuteButton)
+execCorner.CornerRadius = UDim.new(0, 6)
+ExecuteButton.MouseEnter:Connect(function() ExecuteButton.BackgroundColor3 = Color3.fromRGB(60, 180, 110) end)
+ExecuteButton.MouseLeave:Connect(function() ExecuteButton.BackgroundColor3 = Color3.fromRGB(46, 139, 87) end)
+
+local SpamButton = Instance.new("TextButton")
+SpamButton.Parent = MainFrame
+SpamButton.BackgroundColor3 = Color3.fromRGB(90, 90, 100)
+SpamButton.Position = UDim2.new(0, 511, 1, -40)
+SpamButton.Size = UDim2.new(0, 90, 0, 30)
+SpamButton.Font = Enum.Font.GothamBold
+SpamButton.Text = "Spam OFF"
+SpamButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+SpamButton.TextSize = 13
+SpamButton.AutoButtonColor = false
+local spamCorner = Instance.new("UICorner", SpamButton)
+spamCorner.CornerRadius = UDim.new(0, 6)
+SpamButton.MouseEnter:Connect(function() 
+    if not IsSpamming then SpamButton.BackgroundColor3 = Color3.fromRGB(120, 120, 130) end 
+end)
+SpamButton.MouseLeave:Connect(function() 
+    if not IsSpamming then SpamButton.BackgroundColor3 = Color3.fromRGB(90, 90, 100) end 
+end)
+
+local ClearDataBtn = Instance.new("TextButton")
+ClearDataBtn.Parent = MainFrame
+ClearDataBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+ClearDataBtn.Position = UDim2.new(0, 606, 1, -40)
+ClearDataBtn.Size = UDim2.new(0, 82, 0, 30)
+ClearDataBtn.Font = Enum.Font.GothamBold
+ClearDataBtn.Text = "Clear All"
+ClearDataBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ClearDataBtn.TextSize = 13
+ClearDataBtn.AutoButtonColor = false
+local clearCorner = Instance.new("UICorner", ClearDataBtn)
+clearCorner.CornerRadius = UDim.new(0, 6)
+ClearDataBtn.MouseEnter:Connect(function() ClearDataBtn.BackgroundColor3 = Color3.fromRGB(230, 80, 80) end)
+ClearDataBtn.MouseLeave:Connect(function() ClearDataBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60) end)
+
+-- ====== حالت گسترده + کاستوم اسکریپت (اصلاح‌شده) ======
+
+local ExecScrollFrame = Instance.new("ScrollingFrame")
+ExecScrollFrame.Parent = MainFrame
+ExecScrollFrame.BackgroundColor3 = Color3.fromRGB(28, 30, 38)
+ExecScrollFrame.Position = UDim2.new(0, 700, 0, 92)
+ExecScrollFrame.Size = UDim2.new(0, 268, 1, -148)
+ExecScrollFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+ExecScrollFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+ExecScrollFrame.ScrollBarThickness = 6
+ExecScrollFrame.ScrollBarImageColor3 = Color3.fromRGB(90, 95, 120)
+ExecScrollFrame.BorderSizePixel = 0
+ExecScrollFrame.ScrollingDirection = Enum.ScrollingDirection.Y
+ExecScrollFrame.ElasticBehavior = Enum.ElasticBehavior.WhenScrollable
+ExecScrollFrame.Visible = false
+local execScrollCorner = Instance.new("UICorner", ExecScrollFrame)
+execScrollCorner.CornerRadius = UDim.new(0, 8)
+local execScrollStroke = Instance.new("UIStroke", ExecScrollFrame)
+execScrollStroke.Color = Color3.fromRGB(50, 55, 70)
+execScrollStroke.Thickness = 1
+
+local ExecTextBox = Instance.new("TextBox")
+ExecTextBox.Parent = ExecScrollFrame
+ExecTextBox.BackgroundTransparency = 1
+ExecTextBox.Position = UDim2.new(0, 10, 0, 10)
+ExecTextBox.Size = UDim2.new(1, -20, 0, 24)
+ExecTextBox.Font = Enum.Font.Code
+ExecTextBox.Text = ""
+ExecTextBox.PlaceholderText = "-- Custom script here..."
+ExecTextBox.TextColor3 = Color3.fromRGB(220, 220, 230)
+ExecTextBox.TextSize = 12
+ExecTextBox.TextXAlignment = Enum.TextXAlignment.Left
+ExecTextBox.TextYAlignment = Enum.TextYAlignment.Top
+ExecTextBox.ClearTextOnFocus = false
+ExecTextBox.MultiLine = true
+ExecTextBox.TextWrapped = true
+ExecTextBox.AutomaticSize = Enum.AutomaticSize.None
+
+-- تابع رشد ارتفاع بر اساس TextBounds (راه‌حل قطعی مشکل اسکرول)
+local function refreshExecHeight()
+    local needed = ExecTextBox.TextBounds.Y + 28
+    if needed < 24 then needed = 24 end
+    ExecTextBox.Size = UDim2.new(1, -20, 0, needed)
+end
+ExecTextBox:GetPropertyChangedSignal("TextBounds"):Connect(refreshExecHeight)
+ExecTextBox:GetPropertyChangedSignal("Text"):Connect(refreshExecHeight)
+task.defer(refreshExecHeight)
+task.delay(0.1, refreshExecHeight)
+
+local CustomExecBtn = Instance.new("TextButton")
+CustomExecBtn.Parent = MainFrame
+CustomExecBtn.BackgroundColor3 = Color3.fromRGB(150, 70, 200)
+CustomExecBtn.Position = UDim2.new(0, 700, 1, -40)
+CustomExecBtn.Size = UDim2.new(0, 95, 0, 30)
+CustomExecBtn.Font = Enum.Font.GothamBold
+CustomExecBtn.Text = "Execute 2"
+CustomExecBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CustomExecBtn.TextSize = 13
+CustomExecBtn.Visible = false
+CustomExecBtn.AutoButtonColor = false
+local customExecCorner = Instance.new("UICorner", CustomExecBtn)
+customExecCorner.CornerRadius = UDim.new(0, 6)
+CustomExecBtn.MouseEnter:Connect(function() CustomExecBtn.BackgroundColor3 = Color3.fromRGB(170, 90, 220) end)
+CustomExecBtn.MouseLeave:Connect(function() CustomExecBtn.BackgroundColor3 = Color3.fromRGB(150, 70, 200) end)
+
+local CustomSpamBtn = Instance.new("TextButton")
+CustomSpamBtn.Parent = MainFrame
+CustomSpamBtn.BackgroundColor3 = Color3.fromRGB(90, 90, 100)
+CustomSpamBtn.Position = UDim2.new(0, 805, 1, -40)
+CustomSpamBtn.Size = UDim2.new(0, 95, 0, 30)
+CustomSpamBtn.Font = Enum.Font.GothamBold
+CustomSpamBtn.Text = "Spam OFF"
+CustomSpamBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CustomSpamBtn.TextSize = 13
+CustomSpamBtn.Visible = false
+CustomSpamBtn.AutoButtonColor = false
+local customSpamCorner = Instance.new("UICorner", CustomSpamBtn)
+customSpamCorner.CornerRadius = UDim.new(0, 6)
+
+-- ====== منطق دکمه‌ها ======
+
 local function ExecuteSelectedRemote()
-    if SelectedRemote and SelectedArgs then
-        if CurrentTab == "Server" then
-            if SelectedMethod == "FireServer" then 
-                pcall(function() SelectedRemote:FireServer(unpack(SelectedArgs)) end)
-            elseif SelectedMethod == "InvokeServer" then 
-                task.spawn(function() pcall(function() SelectedRemote:InvokeServer(unpack(SelectedArgs)) end) end) 
-            end
-        elseif CurrentTab == "Client" then
-            pcall(function() _firesignal(SelectedRemote.OnClientEvent, unpack(SelectedArgs)) end)
+    if not SelectedRemote or not SelectedArgs then return end
+    local argc = SelectedArgc or SelectedArgs.n or #SelectedArgs
+    if CurrentTab == "Server" then
+        if SelectedMethod == "FireServer" then
+            pcall(function() SelectedRemote:FireServer(unpackFn(SelectedArgs, 1, argc)) end)
+        elseif SelectedMethod == "InvokeServer" then
+            task.spawn(function() pcall(function() SelectedRemote:InvokeServer(unpackFn(SelectedArgs, 1, argc)) end) end)
         end
+    elseif CurrentTab == "Client" then
+        pcall(function() _firesignal(SelectedRemote.OnClientEvent, unpackFn(SelectedArgs, 1, argc)) end)
     end
 end
 
@@ -574,16 +1360,12 @@ ExecuteButton.MouseButton1Click:Connect(ExecuteSelectedRemote)
 
 SpamButton.MouseButton1Click:Connect(function()
     IsSpamming = not IsSpamming
-    SpamButton.Text = IsSpamming and "Spam = ON" or "Spam = OFF"
-    SpamButton.BackgroundColor3 = IsSpamming and Color3.fromRGB(200, 130, 40) or Color3.fromRGB(120, 120, 120)
-    
-    if IsSpamming then 
-        task.spawn(function() 
-            while IsSpamming do 
-                ExecuteSelectedRemote()
-                task.wait(0.03)
-            end 
-        end) 
+    SpamButton.Text = IsSpamming and "Spam ON" or "Spam OFF"
+    SpamButton.BackgroundColor3 = IsSpamming and Color3.fromRGB(200, 130, 40) or Color3.fromRGB(90, 90, 100)
+    if IsSpamming then
+        task.spawn(function()
+            while IsSpamming do ExecuteSelectedRemote(); task.wait(0.03) end
+        end)
     end
 end)
 
@@ -592,29 +1374,89 @@ CustomExecBtn.MouseButton1Click:Connect(function()
     if codeToRun ~= "" then pcall(function() local func = loadstring(codeToRun); if func then task.spawn(func) end end) end
 end)
 
+CustomSpamBtn.MouseButton1Click:Connect(function()
+    IsCustomSpamming = not IsCustomSpamming
+    CustomSpamBtn.Text = IsCustomSpamming and "Spam ON" or "Spam OFF"
+    CustomSpamBtn.BackgroundColor3 = IsCustomSpamming and Color3.fromRGB(200, 130, 40) or Color3.fromRGB(90, 90, 100)
+    if IsCustomSpamming then
+        task.spawn(function()
+            while IsCustomSpamming do
+                local codeToRun = ExecTextBox.Text
+                if codeToRun ~= "" then
+                    pcall(function() local func = loadstring(codeToRun); if func then task.spawn(func) end end)
+                end
+                task.wait(0.03)
+            end
+        end)
+    end
+end)
+
 ServerTabBtn.MouseButton1Click:Connect(function()
-    ServerTabBtn.BackgroundColor3 = Color3.fromRGB(114, 137, 218)
-    ClientTabBtn.BackgroundColor3 = Color3.fromRGB(40, 42, 50)
-    CodeDisplay.Text = "<font color=\"#7A828B\">-- Server Side Tab Active</font>"
+    ServerTabBtn.BackgroundColor3 = Color3.fromRGB(80, 110, 220)
+    ServerTabBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    ClientTabBtn.BackgroundColor3 = Color3.fromRGB(30, 33, 42)
+    ClientTabBtn.TextColor3 = Color3.fromRGB(160, 165, 180)
     SwitchTab("Server")
+    SpamButton.Text = "Spam OFF"
+    SpamButton.BackgroundColor3 = Color3.fromRGB(90, 90, 100)
 end)
 
 ClientTabBtn.MouseButton1Click:Connect(function()
-    ClientTabBtn.BackgroundColor3 = Color3.fromRGB(114, 137, 218)
-    ServerTabBtn.BackgroundColor3 = Color3.fromRGB(40, 42, 50)
-    CodeDisplay.Text = "<font color=\"#7A828B\">-- Client Side Tab Active</font>"
+    ClientTabBtn.BackgroundColor3 = Color3.fromRGB(80, 110, 220)
+    ClientTabBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    ServerTabBtn.BackgroundColor3 = Color3.fromRGB(30, 33, 42)
+    ServerTabBtn.TextColor3 = Color3.fromRGB(160, 165, 180)
     SwitchTab("Client")
+    SpamButton.Text = "Spam OFF"
+    SpamButton.BackgroundColor3 = Color3.fromRGB(90, 90, 100)
 end)
 
-ClearDataBtn.MouseButton1Click:Connect(function() SpyData[CurrentTab] = {}; SwitchTab(CurrentTab) end)
+ClearDataBtn.MouseButton1Click:Connect(function()
+    SpyData[CurrentTab] = {}
+    SwitchTab(CurrentTab)
+    IsSpamming = false
+    SpamButton.Text = "Spam OFF"
+    SpamButton.BackgroundColor3 = Color3.fromRGB(90, 90, 100)
+    IsCustomSpamming = false
+    CustomSpamBtn.Text = "Spam OFF"
+    CustomSpamBtn.BackgroundColor3 = Color3.fromRGB(90, 90, 100)
+end)
 
 ExpandButton.MouseButton1Click:Connect(function()
     IsExpanded = not IsExpanded
-    TweenService:Create(MainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Size = IsExpanded and UDim2.new(0, 960, 0, 460) or UDim2.new(0, 680, 0, 460)}):Play()
-    ExpandButton.Text = IsExpanded and "<" or ">"
+    TweenService:Create(MainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {Size = IsExpanded and UDim2.new(0, EXPANDED_W, 0, PANEL_H) or UDim2.new(0, PANEL_W, 0, PANEL_H)}):Play()
+    ExecScrollFrame.Visible = IsExpanded
+    CustomExecBtn.Visible = IsExpanded
+    CustomSpamBtn.Visible = IsExpanded
+    ExpandButton.Text = IsExpanded and "«" or "»"
+    if IsExpanded then
+        task.defer(refreshExecHeight)
+        task.delay(0.35, refreshExecHeight)
+    end
 end)
 
-CopyButton.MouseButton1Click:Connect(function() if _G.RawCode then _setclipboard(_G.RawCode) end end)
+CopyButton.MouseButton1Click:Connect(function()
+    local codeToCopy = _G.RawCode
+    if not codeToCopy or codeToCopy == "" then
+        warn("[RemoteSpy] هیچ کدی برای کپی موجود نیست. اول یه ریموت انتخاب کن.")
+        return
+    end
+    local success, err = pcall(function() _setclipboard(codeToCopy) end)
+    if success then
+        CopyButton.Text = "Copied!"
+        task.delay(1.5, function() CopyButton.Text = "Copy" end)
+    else
+        warn("[RemoteSpy] کپی نشد: " .. tostring(err))
+    end
+end)
 
-CloseButton.MouseButton1Click:Connect(function() IsSpamming = false; IsExecSpamming = false; ScreenGui:Destroy() end)
+CloseButton.MouseButton1Click:Connect(function()
+    IsSpamming = false
+    IsCustomSpamming = false
+    BufferWindow:Destroy()
+    ScreenGui:Destroy()
+end)
+
 SwitchTab("Server")
+UpdateAnalyzeButtons()
