@@ -1014,11 +1014,11 @@ local function BuildRemoteButton(remote, entry)
     iconCorner.CornerRadius = UDim.new(0, 4)
     if entry.ClassName == "RemoteFunction" then
         TypeIcon.Text = "F"
-        TypeIcon.TextColor3 = Color3.fromRGB(255, 200, 100)
+                TypeIcon.TextColor3 = Color3.fromRGB(120, 160, 230)
         TypeIcon.BackgroundColor3 = Color3.fromRGB(50, 40, 25)
     else
         TypeIcon.Text = "E"
-        TypeIcon.TextColor3 = Color3.fromRGB(120, 160, 230)
+        TypeIcon.TextColor3 = Color3.fromRGB(255, 200, 100)
         TypeIcon.BackgroundColor3 = Color3.fromRGB(25, 35, 55)
     end
 
@@ -1316,7 +1316,7 @@ CustomExecBtn.BackgroundColor3 = Color3.fromRGB(150, 70, 200)
 CustomExecBtn.Position = UDim2.new(0, 700, 1, -40)
 CustomExecBtn.Size = UDim2.new(0, 95, 0, 30)
 CustomExecBtn.Font = Enum.Font.GothamBold
-CustomExecBtn.Text = "Execute 2"
+CustomExecBtn.Text = "Execute"
 CustomExecBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 CustomExecBtn.TextSize = 13
 CustomExecBtn.Visible = false
