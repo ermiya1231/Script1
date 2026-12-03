@@ -1,13 +1,13 @@
--- LocalScript: Advanced ScreenGui Manager (Filtered)
+-- LocalScript: Advanced Frame Manager (Filtered - Only Initially Hidden + Auto Sync)
 local Players = game:GetService("Players")
 local CoreGui = game:GetService("CoreGui")
 local UserInputService = game:GetService("UserInputService")
 local LocalPlayer = Players.LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 
--- ساخت منوی اصلی داخل CoreGui (با پشتیبانی از حالت امن)
+-- ساخت منوی اصلی
 local screenGui = Instance.new("ScreenGui")
-screenGui.Name = "ScreenGuiManagerPanel"
+screenGui.Name = "FrameManagerPanel"
 screenGui.ResetOnSpawn = false
 screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
@@ -15,7 +15,7 @@ local success = pcall(function()
 	screenGui.Parent = CoreGui
 end)
 if not success then
-	screenGui.Parent = PlayerGui -- در صورت محدودیت دسترسی، فال‌بک به PlayerGui
+	screenGui.Parent = PlayerGui
 end
 
 -- فریم اصلی پنل
@@ -36,17 +36,15 @@ stroke.Color = Color3.fromRGB(60, 60, 80)
 stroke.Thickness = 2
 stroke.Parent = mainFrame
 
--- هدر و عنوان پنل
 local titleLabel = Instance.new("TextLabel")
 titleLabel.Size = UDim2.new(1, 0, 0, 50)
 titleLabel.BackgroundTransparency = 1
 titleLabel.Font = Enum.Font.GothamBold
-titleLabel.Text = "GUI Enabler By C00LHACK"
+titleLabel.Text = "Gui Enabler By C00LHACK"
 titleLabel.TextColor3 = Color3.fromRGB(240, 240, 245)
 titleLabel.TextSize = 15
 titleLabel.Parent = mainFrame
 
--- کادر اسکرول هوشمند
 local scrollingFrame = Instance.new("ScrollingFrame")
 scrollingFrame.Size = UDim2.new(1, -20, 1, -70)
 scrollingFrame.Position = UDim2.new(0, 10, 0, 60)
@@ -62,10 +60,9 @@ uiList.SortOrder = Enum.SortOrder.LayoutOrder
 uiList.Padding = UDim.new(0, 8)
 uiList.Parent = scrollingFrame
 
--- جدول نگهداری اطلاعات هر GUI
-local guiDataMap = {}
+-- جدول نگهداری اطلاعات هر Frame
+local frameDataMap = {}
 
--- تابع بررسی برای نادیده گرفتن نام‌های مشخص شده
 local function shouldIgnore(name)
 	if name:find("HDAdmin") or name:find("Topbar") or name:find("Backpack") or name:find("Satchel") or name:find("Avalog") then
 		return true
@@ -73,33 +70,44 @@ local function shouldIgnore(name)
 	return false
 end
 
-local function createRow(gui)
-	if gui == screenGui or guiDataMap[gui] or shouldIgnore(gui.Name) then return end
+-- ===== Snapshot اولیه: فقط فریم‌هایی که در لحظه اجرا مخفی هستند =====
+local initialHiddenFrames = {}
+for _, desc in ipairs(PlayerGui:GetDescendants()) do
+	if desc:IsA("Frame") and not desc:IsDescendantOf(screenGui) then
+		if desc.Visible == false then
+			initialHiddenFrames[desc] = true
+		end
+	end
+end
 
-	-- ردیف هر ScreenGui
+local function createRow(frameObj)
+	if frameObj == mainFrame or frameDataMap[frameObj] or shouldIgnore(frameObj.Name) then return end
+	if frameObj:IsDescendantOf(screenGui) then return end
+	-- فقط فریم‌هایی که از ابتدا مخفی بودند
+	if not initialHiddenFrames[frameObj] then return end
+
 	local row = Instance.new("Frame")
 	row.Size = UDim2.new(1, -6, 0, 48)
 	row.BackgroundColor3 = Color3.fromRGB(32, 32, 40)
 	row.BorderSizePixel = 0
 	row.Parent = scrollingFrame
-	
+
 	local rowCorner = Instance.new("UICorner")
 	rowCorner.CornerRadius = UDim.new(0, 6)
 	rowCorner.Parent = row
-	
-	-- نمایش نام ScreenGui
+
 	local nameLabel = Instance.new("TextLabel")
 	nameLabel.Size = UDim2.new(1, -80, 1, 0)
 	nameLabel.Position = UDim2.new(0, 14, 0, 0)
 	nameLabel.BackgroundTransparency = 1
 	nameLabel.Font = Enum.Font.GothamMedium
-	nameLabel.Text = gui.Name
+	nameLabel.Text = frameObj.Name
 	nameLabel.TextColor3 = Color3.fromRGB(220, 220, 230)
-	nameLabel.TextSize = 14
+	nameLabel.TextSize = 13
 	nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+	nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
 	nameLabel.Parent = row
-	
-	-- کلید تیک‌دار (Switch)
+
 	local toggleBtn = Instance.new("TextButton")
 	toggleBtn.Size = UDim2.new(0, 48, 0, 24)
 	toggleBtn.Position = UDim2.new(1, -58, 0.5, -12)
@@ -107,105 +115,82 @@ local function createRow(gui)
 	toggleBtn.Text = ""
 	toggleBtn.AutoButtonColor = false
 	toggleBtn.Parent = row
-	
+
 	local tCorner = Instance.new("UICorner")
 	tCorner.CornerRadius = UDim.new(1, 0)
 	tCorner.Parent = toggleBtn
-	
+
 	local circle = Instance.new("Frame")
 	circle.Size = UDim2.new(0, 20, 0, 20)
 	circle.Position = UDim2.new(0, 2, 0.5, -10)
 	circle.BackgroundColor3 = Color3.fromRGB(200, 200, 210)
 	circle.Parent = toggleBtn
-	
+
 	local cCorner = Instance.new("UICorner")
 	cCorner.CornerRadius = UDim.new(1, 0)
 	cCorner.Parent = circle
 
+	-- چون همه فریم‌های پنل از ابتدا مخفی هستند، سوییچ خاموش شروع می‌شود
 	local entry = {
 		Row = row,
 		ToggleBtn = toggleBtn,
 		Circle = circle,
+		FrameObj = frameObj,
 		IsOn = false,
-		Backup = {}
 	}
-	guiDataMap[gui] = entry
+	frameDataMap[frameObj] = entry
 
-	-- رویداد کلیک روی دکمه ضامن با قابلیت بکاپ و ریستور
+	-- ===== چکر: اگر فریم به‌طور خودکار مخفی شد، سوییچ خاموش شود =====
+	frameObj:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not frameObj.Visible and entry.IsOn then
+			entry.IsOn = false
+			toggleBtn.BackgroundColor3 = Color3.fromRGB(55, 55, 68)
+			circle:TweenPosition(UDim2.new(0, 2, 0.5, -10), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.15, true)
+		end
+	end)
+
 	toggleBtn.MouseButton1Click:Connect(function()
+		if not frameObj or not frameObj.Parent then return end
+
 		entry.IsOn = not entry.IsOn
-		
+
 		if entry.IsOn then
-			-- روشن کردن و گرفتن بکاپ از وضعیت فعلی تمام اجزای داخلی
-			entry.Backup = {}
-			for _, desc in ipairs(gui:GetDescendants()) do
-				local props = {}
-				if desc:IsA("Frame") or desc:IsA("TextButton") or desc:IsA("TextLabel") then
-					props.Visible = desc.Visible
-					props.Active = desc.Active
-					desc.Visible = true
-					desc.Active = true
-				elseif desc:IsA("LocalScript") then
-					props.Enabled = desc.Enabled
-					desc.Enabled = true
-				end
-				entry.Backup[desc] = props
-			end
-			
+			frameObj.Visible = true
 			toggleBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 100)
 			circle:TweenPosition(UDim2.new(1, -22, 0.5, -10), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.15, true)
 		else
-			-- خاموش کردن و بازگردانی از روی بکاپ قبلی
-			for desc, props in pairs(entry.Backup) do
-				if desc and desc.Parent then
-					if props.Visible ~= nil and (desc:IsA("Frame") or desc:IsA("TextButton") or desc:IsA("TextLabel")) then
-						desc.Visible = props.Visible
-					end
-					if props.Active ~= nil and (desc:IsA("Frame") or desc:IsA("TextButton") or desc:IsA("TextLabel")) then
-						desc.Active = props.Active
-					end
-					if props.Enabled ~= nil and desc:IsA("LocalScript") then
-						desc.Enabled = props.Enabled
-					end
-				end
-			end
-			
+			frameObj.Visible = false
 			toggleBtn.BackgroundColor3 = Color3.fromRGB(55, 55, 68)
 			circle:TweenPosition(UDim2.new(0, 2, 0.5, -10), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.15, true)
 		end
 	end)
 end
 
-local function removeRow(gui)
-	if guiDataMap[gui] then
-		if guiDataMap[gui].Row then
-			guiDataMap[gui].Row:Destroy()
+local function removeRow(frameObj)
+	if frameDataMap[frameObj] then
+		if frameDataMap[frameObj].Row then
+			frameDataMap[frameObj].Row:Destroy()
 		end
-		guiDataMap[gui] = nil
+		frameDataMap[frameObj] = nil
 	end
 end
 
--- بارگذاری اولیه ScreenGui های موجود با اعمال فیلتر
-for _, gui in ipairs(PlayerGui:GetChildren()) do
-	if gui:IsA("ScreenGui") then
-		createRow(gui)
+-- بارگذاری اولیه: فقط فریم‌های مخفی اولیه
+for frameObj in pairs(initialHiddenFrames) do
+	if frameObj.Parent then
+		createRow(frameObj)
 	end
 end
 
--- بروزرسانی خودکار و بلادرنگ با درنظر گرفتن فیلتر جدید
-PlayerGui.ChildAdded:Connect(function(child)
-	if child:IsA("ScreenGui") then
-		createRow(child)
+-- فقط حذف را مانیتور می‌کنیم؛ فریم‌های جدید بعدی در پنل نمی‌آیند
+PlayerGui.DescendantRemoving:Connect(function(desc)
+	if desc:IsA("Frame") then
+		removeRow(desc)
+		initialHiddenFrames[desc] = nil
 	end
 end)
 
-PlayerGui.ChildRemoved:Connect(function(child)
-	if child:IsA("ScreenGui") then
-		removeRow(child)
-	end
-end)
-
--- قابلیت جابجایی پنل با موس یا لمس (Draggable) روی هدر
+-- قابلیت درگ کردن پنل
 local dragging, dragInput, dragStart, startPos
 
 titleLabel.InputBegan:Connect(function(input)
@@ -213,7 +198,7 @@ titleLabel.InputBegan:Connect(function(input)
 		dragging = true
 		dragStart = input.Position
 		startPos = mainFrame.Position
-		
+
 		input.Changed:Connect(function()
 			if input.UserInputState == Enum.UserInputState.End then
 				dragging = false
