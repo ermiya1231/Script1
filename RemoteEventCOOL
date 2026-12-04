@@ -614,14 +614,55 @@ local function serialize(value, depth, seen)
     return "nil", false
 end
 
+-- ===== مسیرسازی هوشمند: فقط در صورت تکراری بودن از __findExact استفاده می‌کند =====
+local function buildRemotePath(remote)
+    local rootExpr, childPath = instancePathParts(remote)
+    if not rootExpr then return nil end
+    if not childPath or #childPath == 0 then return rootExpr end
+
+    local needsExact = false
+    local parts = {}
+    for _, step in ipairs(childPath) do
+        if step.total > 1 then
+            needsExact = true
+            parts[#parts + 1] = string.format("{name=%s, index=%d}", escapeStr(step.name), step.index)
+        elseif step.name:match("^[%a_][%w_]*$") then
+            parts[#parts + 1] = "." .. step.name
+        else
+            parts[#parts + 1] = string.format(":FindFirstChild(%s)", escapeStr(step.name))
+        end
+    end
+
+    if not needsExact then
+        return rootExpr .. table.concat(parts)
+    end
+    return string.format("__findExact(%s, {%s})", rootExpr, table.concat(parts, ", "))
+end
+
+-- ساخت آرگومان‌ها به صورت خوانا: اگه همه ساده باشن args[1], args[2] استفاده می‌شود
+local function buildArgsList(argLines, argc, argIsSimple)
+    local callArgs = string.format("table.unpack(args, 1, %d)", argc)
+    if argIsSimple and argc > 0 and argc <= 5 then
+        local parts = {}
+        for i = 1, argc do parts[#parts + 1] = "args[" .. i .. "]" end
+        return table.concat(parts, ", ")
+    end
+    return callArgs
+end
+
 local function GenerateCodeString(side, remote, args, method, argc)
     argc = argc or args.n or #args
 
     local argLines = {}
     local hasBuffer = false
+    local needsFindExact = false
+    local argIsSimple = true
+
     for i = 1, argc do
         local code, exact = serialize(args[i], 0, {})
         if typeof(args[i]) == "buffer" then hasBuffer = true end
+        if typeof(args[i]) == "table" or typeof(args[i]) == "Instance" then argIsSimple = false end
+        if code and code:find("__findExact", 1, true) then needsFindExact = true end
         if not exact then
             argLines[#argLines + 1] = string.format("    [%d] = nil, -- [!] not exact (%s)", i, tostring(typeof(args[i])))
         else
@@ -629,40 +670,28 @@ local function GenerateCodeString(side, remote, args, method, argc)
         end
     end
 
-    local rootExpr, childPath = instancePathParts(remote)
-    if not rootExpr then return "-- remote not found" end
-
-    local remotePath = rootExpr
-    if childPath and #childPath > 0 then
-        local parts = {}
-        for _, step in ipairs(childPath) do
-            if step.name:match("^[%a_][%w_]*$") then
-                parts[#parts + 1] = "." .. step.name
-            else
-                parts[#parts + 1] = string.format(":FindFirstChild(%s)", escapeStr(step.name))
-            end
-        end
-        remotePath = rootExpr .. table.concat(parts)
-    end
+    local remotePath = buildRemotePath(remote)
+    if not remotePath then return "-- remote not found" end
+    if remotePath:find("__findExact", 1, true) then needsFindExact = true end
 
     local out = {}
 
-    out[#out + 1] = "local function __findExact(root, path)"
-    out[#out + 1] = "    local node = root"
-    out[#out + 1] = "    for _, step in ipairs(path) do"
-    out[#out + 1] = "        if node == nil then return nil end"
-    out[#out + 1] = "        local matches = {}"
-    out[#out + 1] = "        for _, child in ipairs(node:GetChildren()) do"
-    out[#out + 1] = "            if child.Name == step.name then"
-    out[#out + 1] = "                matches[#matches + 1] = child"
-    out[#out + 1] = "            end"
-    out[#out + 1] = "        end"
-    out[#out + 1] = "        if #matches == 0 then return nil end"
-    out[#out + 1] = "        node = matches[step.index] or matches[1]"
-    out[#out + 1] = "    end"
-    out[#out + 1] = "    return node"
-    out[#out + 1] = "end"
-    out[#out + 1] = ""
+    -- helper __findExact فقط وقتی که واقعاً لازمه
+    if needsFindExact then
+        out[#out + 1] = "local function __findExact(root, path)"
+        out[#out + 1] = "    local node = root"
+        out[#out + 1] = "    for _, step in ipairs(path) do"
+        out[#out + 1] = "        local matches = {}"
+        out[#out + 1] = "        for _, child in ipairs(node:GetChildren()) do"
+        out[#out + 1] = "            if child.Name == step.name then matches[#matches + 1] = child end"
+        out[#out + 1] = "        end"
+        out[#out + 1] = "        node = matches[step.index] or matches[1]"
+        out[#out + 1] = "        if not node then return nil end"
+        out[#out + 1] = "    end"
+        out[#out + 1] = "    return node"
+        out[#out + 1] = "end"
+        out[#out + 1] = ""
+    end
 
     if hasBuffer then
         out[#out + 1] = "local __mkbuf = function(s)"
@@ -678,7 +707,8 @@ local function GenerateCodeString(side, remote, args, method, argc)
     out[#out + 1] = "}"
     out[#out + 1] = ""
 
-    local callArgs = string.format("table.unpack(args, 1, %d)", argc)
+    local callArgs = buildArgsList(argLines, argc, argIsSimple)
+
     if side == "Server" then
         if method == "InvokeServer" then
             out[#out + 1] = string.format("%s:InvokeServer(%s)", remotePath, callArgs)
@@ -1261,7 +1291,7 @@ clearCorner.CornerRadius = UDim.new(0, 6)
 ClearDataBtn.MouseEnter:Connect(function() ClearDataBtn.BackgroundColor3 = Color3.fromRGB(230, 80, 80) end)
 ClearDataBtn.MouseLeave:Connect(function() ClearDataBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60) end)
 
--- ====== حالت گسترده + کاستوم اسکریپت (اصلاح‌شده) ======
+-- ====== حالت گسترده + کاستوم اسکریپت ======
 
 local ExecScrollFrame = Instance.new("ScrollingFrame")
 ExecScrollFrame.Parent = MainFrame
@@ -1299,7 +1329,6 @@ ExecTextBox.MultiLine = true
 ExecTextBox.TextWrapped = true
 ExecTextBox.AutomaticSize = Enum.AutomaticSize.None
 
--- تابع رشد ارتفاع بر اساس TextBounds (راه‌حل قطعی مشکل اسکرول)
 local function refreshExecHeight()
     local needed = ExecTextBox.TextBounds.Y + 28
     if needed < 24 then needed = 24 end
