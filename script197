@@ -26,7 +26,7 @@ player.CharacterAdded:Connect(function(c) character = c; humanoid = c:WaitForChi
 
 local Settings = { ["Stop On Move"] = true, ["Looped"] = true, ["Glitch Mode"] = false, ["Start Position"] = 0, ["Speed"] = 1, ["Time Position"] = 0 }
 local CurrentTrack, isManualStop, currentGlitchId = nil, false, 0
-local loggedAnims = {}
+local loggedAnims = {}   -- جلوگیری از ثبت تکراری (بدون سقف تعداد)
 
 local function make(cls, props)
     local i = Instance.new(cls)
@@ -162,9 +162,10 @@ local function logAnim(track)
         end
     end
 
+    -- جلوگیری از ثبت تکراری (هر انیمیشن فقط یک بار، بدون سقف تعداد)
     if loggedAnims[id] then return end
     loggedAnims[id] = true
-    
+
     local initialName = (name ~= "" and name ~= "Animation") and name or ("Animation " .. id)
     local textInfo = string.format("%s (%s)", initialName, id)
     
@@ -445,7 +446,6 @@ local function toggleUI()
     if not isOpen then loggerPanel.Visible = false else loggerPanel.Visible = toggleLogBtn.Text == ">" end
 end
 closeBtn.MouseButton1Click:Connect(toggleUI)
-UserInputService.InputBegan:Connect(function(input, gp) if not gp and input.KeyCode == Enum.KeyCode.C then toggleUI() end end)
 
 toggleLogBtn.MouseButton1Click:Connect(function()
     local newState = toggleLogBtn.Text == "<"
