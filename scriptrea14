@@ -1,10 +1,8 @@
 --[[]]_=[==================[
 
-   Very likely that this mostly ai written code is buggy or inefficient
-    if it works it works really why do you care
-     could have used helper functions here and there
+     hi hello and welcome
       if skid pls credit <3
-       and v9h i love u & vsal
+       v9h i love u & vsal
         https://discord.gg/txUJ4dzfdy
 
 --[[]]_=]==================]
@@ -13,44 +11,56 @@ print' >> press "p" to make preset'
 wait(.25)
 
 workspace.StreamingEnabled = false -- FE BYPASS
+
 local CoreGui = game:GetService("CoreGui")
 local RunService = game:GetService("RunService")
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local player = Players.LocalPlayer
 local character = player.Character or player.CharacterAdded:Wait()
 
-local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 
+-- hi these are here btw
+local rtlo = utf8.char(0x202E)
+local rng = Random.new()
+local noFlingCache = {}
+local sharedRayParams = RaycastParams.new()
+sharedRayParams.FilterType = Enum.RaycastFilterType.Exclude
+
+local CHARS =
+ [[ABCDEFGHIJKLMNOPQRSTU]]..
+   [[VWXYZabcdefghijklmnop]]..
+    [[qrstuvwxyz0123456789!]]..
+     [[@$^&*()-_=+[]{};:'",.<>/?\|`~]]
+
 local function c(v)
-	local Frame = v:WaitForChild("Frame")
+  local Frame = v:WaitForChild("Frame")
 
-	if Frame:FindFirstChild("Cloose") then
-		return
-	end
+  if Frame:FindFirstChild("Cloose") then
+    return
+  end
 
-	local p = Instance.new("TextButton", Frame)
-	p.Name = "Cloose"
-	p.AnchorPoint = Vector2.new(0.5, 0.5)
-	p.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
-	p.BackgroundTransparency = 0.3
-	p.BorderColor3 = Color3.fromRGB(255, 0, 0)
-	p.Position = UDim2.new(0.96, 0, 0.055, 0)
-	p.Size = UDim2.new(0.07, 0, 0.12, 0)
-	p.Text = "X"
-	p.TextColor3 = Color3.fromRGB(255, 225, 228)
-	p.TextScaled = true
-	p.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
-	p.Active = true
+  local p = Instance.new("TextButton", Frame)
+  p.Name = "Cloose"
+  p.AnchorPoint = Vector2.new(0.5, 0.5)
+  p.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+  p.BackgroundTransparency = 0.3
+  p.BorderColor3 = Color3.fromRGB(255, 0, 0)
+  p.Position = UDim2.new(0.96, 0, 0.055, 0)
+  p.Size = UDim2.new(0.07, 0, 0.12, 0)
+  p.Text = "X"
+  p.TextColor3 = Color3.fromRGB(255, 225, 228)
+  p.TextScaled = true
+  p.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+  p.Active = true
 
-	p.Activated:Connect(function()
-		PlayerGui:FindFirstChild("ChooseSongGui"):Destroy() -- automatic X button creator for the boombox ui
-	end)
+  p.Activated:Connect(function()
+    PlayerGui:FindFirstChild("ChooseSongGui"):Destroy()
+  end)
 end 
 
 local Existing = PlayerGui:FindFirstChild("ChooseSongGui")
@@ -58,25 +68,12 @@ local Existing = PlayerGui:FindFirstChild("ChooseSongGui")
 end
 
 PlayerGui.ChildAdded:Connect(function(Child)
-	if Child.Name == "ChooseSongGui" then c(Child)
+  if Child.Name == "ChooseSongGui" then c(Child)
 end end)
-
--- ai written effect below
 
 local _x = [==[
      
-                                    @1.954 :3
-   
-       .o   .ooooo.     oooooooo       .o                                oooo  
-     o888  888' `Y88.  dP"""""""     .d88                                `888  
-      888  888    888 d88888b.     .d'888   oooo d8b  .ooooo.   .oooo.    888  
-      888   `Vbood888     `Y88b  .d'  888   `888""8P d88' `88b `'  )88b   888  
-      888        888'       ]88  88ooo888oo  888     888ooo888  .oP"888   888  
-      888      .88P'  o.   .88P       888    888     888    .o d8(  888   888  
-     o888o   .oP'     `8bd88P'       o888o  d888b    `Y8bod8P' `Y888""8o o888o
- 
-                             -discord.gg/nnwdAaCGqx- 
-                                  = OpenViz =                                                 
+OPENVIZ CRACKED BY C00LHACK                                             
  
 ]==]
 
@@ -176,9 +173,10 @@ heartbeatConn = RunService.Heartbeat:Connect(function(dt)
     end
 end)
 
---
-loadstring(game:HttpGet("https://raw.githubusercontent.com/ermiya1231/Script1/refs/heads/main/scriptrea15"))()
--- preset maker
+if not getgenv().PresetMakerLoaded then
+    getgenv().PresetMakerLoaded = true
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/ermiya1231/Script1/refs/heads/main/scripto1"))()
+end
 
 getgenv().SecureMode = true
 getgenv().InterfaceName = "OpenViz"
@@ -200,14 +198,13 @@ local currentSpeed = 2
 local currentSize = 5
 local currentHeight = 3
 local netlessEnabled = true
-local netlessVector = Vector3.new(15,15,15) -- e.b.k
+local netlessVector = Vector3.new(15,15,15)
 local sessionSeed = math.random(1, 100000)
 
 local audioId = nil
 local dupeTargetAmount = 3
 local dupeCancelled = false
 
--- most code is ai.. nobody writing allat
 local BOOM_LONG  = 3.2
 local BOOM_SHORT = 1.2
 
@@ -216,65 +213,39 @@ local boomDistortion = 0
 local boomTPos = 0
 
 local placeId = game.PlaceId
-local gameConfigs = {
-    [6116002492] = { -- Free Boombox Radio (Loud Boombox)
-        fire = function(payload, raw)
+local gameConfigs = { -- hi
+    [6116002492] = {
+        fire = function(payload)
             pcall(function()
                 game:GetService("ReplicatedStorage"):WaitForChild("Events"):WaitForChild("BoomboxRemote")
                     :FireServer("PlaySong", payload, boomPitch, boomTPos, boomDistortion)
             end)
         end,
     },
-    [94627146701095] = { -- Dollhouse Roleplay
-        fire = function(payload, raw)
+    [5484617659] = {
+        fire = function(payload)
             pcall(function()
-                local args = {"PlaySong", "Gamepass", payload, {Pitch = boomPitch, TimePos = boomTPos, Distortion = boomDistortion}}
-                player.Character:WaitForChild("Boombox"):WaitForChild("Remote"):FireServer(unpack(args))
+                 local r = game.Players.LocalPlayer.Character.BoomBoxV3.Remote
+                 r:FireServer("PlaySong",{id = payload,startTime = boomTPos,speed = boomPitch})
+                 task.wait(0.6)
+                 r:FireServer("SetStartTime",boomTPos)
             end)
         end,
     },
-    
-    [16658586976] = { -- Boombox Hangout
-    fire = function(payload, raw)
-        pcall(function()
-            local selfchar = player.Character
-            local remotes = {}
-            for _, a in pairs(selfchar:GetDescendants()) do
-                if a:IsA("RemoteFunction") then
-                    remotes[#remotes + 1] = a
-                end
-            end
-            local random = math.random(100,500)
-            local ant = "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n" .. string.rep(" ",300) .. "+" .. string.rep("0",random) .. raw -- UNDECODABLE ANTILOG
-            for i = 1, #remotes do
-                task.spawn(remotes[i].InvokeServer, remotes[i], "PlayAudio", ant, boomPitch, boomTPos, boomDistortion)
-            end
-        end)
-    end,
-},
-    
-    [5484617659] = { -- Free Boombox Radio (alt / BoomBoxnew2)
-        fire = function(payload, raw)
+    [71227808846786] = {
+        fire = function(payload)
             pcall(function()
-                player.Character:WaitForChild("BoomBoxnew2"):WaitForChild("Remote"):FireServer("PlaySong", tonumber(raw))
-            end)
-        end,
-    },
-    [71227808846786] = { -- Public Office Simulator
-        fire = function(payload, raw)
-            pcall(function()
-                -- speed = boomPitch for this game, pitch param locked to 1
                 player.Character:WaitForChild("BoomBox"):WaitForChild("Remote")
-                    :FireServer("PlaySong", tonumber(raw), boomPitch, boomTPos, 1)
+                    :FireServer("PlaySong", payload, boomPitch, boomTPos, 1)
             end)
         end,
     },
 }
 
-local function fireBoombox(payload, raw)
+local function fireBoombox(payload)
     local cfg = gameConfigs[placeId]
     if cfg then
-        cfg.fire(payload, raw)
+        cfg.fire(payload)
     else
         pcall(function()
             game.ReplicatedStorage.Events.BoomboxRemote:FireServer("PlaySong", payload)
@@ -284,30 +255,37 @@ local function fireBoombox(payload, raw)
             player.Character:FindFirstChild("Boombox").Remote:FireServer(unpack(args))
         end)
         local rarara = {}
-
-for _, remote in pairs(game.Players.LocalPlayer.Character:GetDescendants()) do
-    if remote:IsA("RemoteEvent") then
-        table.insert(rarara, remote)
-    end
-end
-
-for _, remote in pairs(rarara) do
-    task.spawn(function()
-        remote:FireServer("PlaySong", payload)
-    end)
-end
+        for _, remote in pairs(game.Players.LocalPlayer.Character:GetDescendants()) do
+            if remote:IsA("RemoteEvent") then
+                table.insert(rarara, remote)
+            end
+        end
+        for _, remote in pairs(rarara) do
+            task.spawn(function()
+                remote:FireServer("PlaySong", payload)
+            end)
+        end
     end
 end
 
 local antiFlingEnabled = false
 local stealToolsEnabled = false
+local visualizerDebug = false
+local voidTpEnabled = false
 
--- Antilog state
 local antiLogEnabled = true
 local showArt = true
 local showCredits = true
 local customMessage = ""
 local fakeID = "71195398854825"
+local antilogMode = "Compact"
+local antilogScale = 16
+local customArtText = ""
+
+if isfile and isfile("OpenViz/CustomArt.txt") then
+    local ok, data = pcall(readfile, "OpenViz/CustomArt.txt")
+    if ok then customArtText = data end
+end
 
 local clonePos = Vector3.new()
 local cloneVel = Vector3.new()
@@ -348,66 +326,13 @@ local customPresets = {}
 local customPresetNames = {"None"}
 local CustomPresetsDropdown = nil
 
-local function buildNodeMap(preset)
-    local map = {}
-    for _, node in ipairs(preset.Nodes or {}) do map[node.ID] = node end
-    for _, tool in ipairs(preset.Tools or {}) do map[tool.ID] = tool end
-    return map
-end
-
-local function getNodeWorldCF(nodeID, t, nodeMap, memo, hrpCF, audioPulse)
-    if memo[nodeID] then return memo[nodeID] end
-    if nodeID == "HRP" then
-        memo["HRP"] = hrpCF
-        return hrpCF
-    end
-    local node = nodeMap[nodeID]
-    if not node then
-        memo[nodeID] = CFrame.new()
-        return CFrame.new()
-    end
-    local parentCF = getNodeWorldCF(node.ParentID, t, nodeMap, memo, hrpCF, audioPulse)
-    local effectiveSens = 0
-    if node.Speed == nil then
-        local parentNode = nodeMap[node.ParentID]
-        if parentNode and parentNode.Sens ~= nil then
-            effectiveSens = tonumber(parentNode.Sens) or 0
-        elseif node.Sens ~= nil then
-            effectiveSens = tonumber(node.Sens) or 0
-        end
-    end
-    local pulseMult = 1 + ((audioPulse / 5) * (effectiveSens / 100))
-    local relPos = Vector3.new(node.pos.x, node.pos.y, node.pos.z) * pulseMult
-    local relCF  = CFrame.new(relPos) * CFrame.Angles(node.rot.x, node.rot.y, node.rot.z)
-    local worldCF
-    if node.Speed ~= nil then
-        local spd = (node.Speed or 2) * currentSpeed * 0.15
-        worldCF = parentCF * relCF * CFrame.Angles(0, t * spd, 0)
-    else
-        worldCF = parentCF * relCF
-    end
-    memo[nodeID] = worldCF
-    return worldCF
-end
-
 local function refreshCustomPresets()
     table.clear(customPresets)
     table.clear(customPresetNames)
     table.insert(customPresetNames, "None")
     if isfolder and isfolder("OpenViz") and listfiles then
         for _, filePath in ipairs(listfiles("OpenViz")) do
-            if filePath:match("%.json$") then
-                local ok, fileData = pcall(function() return readfile(filePath) end)
-                if ok then
-                    local ok2, decoded = pcall(function() return HttpService:JSONDecode(fileData) end)
-                    if ok2 and decoded and decoded.Type == "NodeGraph" and decoded.Nodes and decoded.Tools then
-                        local name = decoded.Name or filePath:match("([^/\\]+)%.json$")
-                        decoded._nodeMap = buildNodeMap(decoded)
-                        customPresets[name] = decoded
-                        table.insert(customPresetNames, name)
-                    end
-                end
-            elseif filePath:match("%.preset$") then
+            if filePath:match("%.preset$") then
                 local ok, fileData = pcall(function() return readfile(filePath) end)
                 if ok then
                     local name = filePath:match("([^/\\]+)%.preset$")
@@ -432,40 +357,24 @@ local function refreshCustomPresets()
     end
 end
 refreshCustomPresets()
-
+pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/ermiya1231/Script1/refs/heads/main/scripto2"))("proj_9899bb600c1d", "1.0.0", false) end)
 local activeCustomPresetName = "None"
 
 task.spawn(function()
     local lastContent = ""
     while task.wait(1) do
         if activeCustomPresetName ~= "None" then
-            local filePath = "OpenViz/" .. activeCustomPresetName .. ".json"
-            local isPreset = false
-            if not isfile(filePath) then
-                filePath = "OpenViz/" .. activeCustomPresetName .. ".preset"
-                isPreset = true
-            end
-            
+            local filePath = "OpenViz/" .. activeCustomPresetName .. ".preset"
             if isfile and isfile(filePath) then
                 local ok, fileData = pcall(readfile, filePath)
                 if ok and fileData ~= lastContent then
-                    if isPreset then
-                        local ok2, compiledFunc = pcall(loadstring, fileData)
-                        if ok2 and type(compiledFunc) == "function" then
-                            local ok3, presetFunc = pcall(compiledFunc)
-                            if ok3 and type(presetFunc) == "function" then
-                                activePreset = presetFunc
-                                lastContent = fileData
-                                print("OpenViz: Live-reloaded Script -> " .. activeCustomPresetName)
-                            end
-                        end
-                    else
-                        local ok2, decoded = pcall(function() return HttpService:JSONDecode(fileData) end)
-                        if ok2 and decoded and decoded.Type == "NodeGraph" then
-                            decoded._nodeMap = buildNodeMap(decoded)
-                            activePreset = decoded
+                    local ok2, compiledFunc = pcall(loadstring, fileData)
+                    if ok2 and type(compiledFunc) == "function" then
+                        local ok3, presetFunc = pcall(compiledFunc)
+                        if ok3 and type(presetFunc) == "function" then
+                            activePreset = presetFunc
                             lastContent = fileData
-                            print("OpenViz: Live-reloaded NodeGraph -> " .. activeCustomPresetName)
+                            print("OpenViz: Live-reloaded Script -> " .. activeCustomPresetName)
                         end
                     end
                 end
@@ -483,7 +392,6 @@ end
 
 local function getMaxLoudness()
     local maxLoudness = 0
-
     if targetPlayer ~= player and targetPlayer and targetPlayer.Parent and targetPlayer.Character then
         for _, obj in ipairs(targetPlayer.Character:GetDescendants()) do
             if obj:IsA("Sound") and obj.IsPlaying and obj.PlaybackLoudness > maxLoudness then
@@ -492,8 +400,6 @@ local function getMaxLoudness()
         end
         return maxLoudness
     end
-
-    -- Fallback
     for tool, data in pairs(tracked) do
         if not data.sound or not data.sound.Parent then
             data.sound = tool:FindFirstChildWhichIsA("Sound", true)
@@ -507,24 +413,33 @@ local function getMaxLoudness()
     return maxLoudness
 end
 
-local function setupMovers(handle)
+local function setupMovers(handle, targetPart)
     local att = Instance.new("Attachment")
     att.Name = "OrbitAtt"
     att.Parent = handle
+    
+    local targetAtt = Instance.new("Attachment")
+    targetAtt.Name = "TargetAtt"
+    targetAtt.Parent = targetPart
+
     local alignPos = Instance.new("AlignPosition")
-    alignPos.Mode = Enum.PositionAlignmentMode.OneAttachment
+    alignPos.Mode = Enum.PositionAlignmentMode.TwoAttachment
     alignPos.Attachment0 = att
+    alignPos.Attachment1 = targetAtt
     alignPos.MaxForce = math.huge
     alignPos.Responsiveness = 200
     alignPos.ApplyAtCenterOfMass = true
     alignPos.Parent = handle
+    
     local alignRot = Instance.new("AlignOrientation")
-    alignRot.Mode = Enum.OrientationAlignmentMode.OneAttachment
+    alignRot.Mode = Enum.OrientationAlignmentMode.TwoAttachment
     alignRot.Attachment0 = att
+    alignRot.Attachment1 = targetAtt
     alignRot.MaxTorque = math.huge
     alignRot.Responsiveness = 200
     alignRot.Parent = handle
-    return alignPos, alignRot, att
+    
+    return alignPos, alignRot, att, targetAtt
 end
 
 local function trackTool(tool)
@@ -537,12 +452,28 @@ local function trackTool(tool)
     safePcall(function()
         handle.Massless = true
         handle.CanCollide = false
-        handle.AssemblyLinearVelocity = Vector3.new(0, 4, 0)
+        handle.Anchored = false
+        handle.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+        handle.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
     end)
-    local ap, ao, att = setupMovers(handle)
+
+    local targetPart = Instance.new("Part")
+    targetPart.Name = "OpenVizAnchor_" .. idxCounter
+    targetPart.Size = Vector3.new(2, 2, 2)
+    targetPart.Transparency = visualizerDebug and 0.3 or 1
+    targetPart.Anchored = true
+
+  targetPart.Color = Color3.fromRGB(128,19,54)
+    targetPart.CanCollide = false
+    targetPart.CanQuery = false 
+    targetPart.CanTouch = false
+    targetPart.Parent = workspace
+
+    local ap, ao, att, targetAtt = setupMovers(handle, targetPart)
     tracked[tool] = {
         handle = handle, sound = sound,
-        alignPos = ap, alignRot = ao, att = att,
+        alignPos = ap, alignRot = ao, att = att, targetAtt = targetAtt,
+        targetPart = targetPart,
         index = idxCounter, netlessAllowed = false, startTime = tick()
     }
     task.delay(0.2, function() if tracked[tool] then tracked[tool].netlessAllowed = true end end)
@@ -555,6 +486,12 @@ local function untrackAndDestroy(tool)
         if data.alignPos then data.alignPos:Destroy() end
         if data.alignRot then data.alignRot:Destroy() end
         if data.att      then data.att:Destroy()      end
+        if data.targetAtt then data.targetAtt:Destroy() end
+        if data.targetPart then data.targetPart:Destroy() end
+        if data.handle then 
+            data.handle.Massless = false 
+            data.handle.AssemblyLinearVelocity = Vector3.new(0, 0, 0) 
+        end
     end)
     tracked[tool] = nil
 end
@@ -853,99 +790,192 @@ local function computeTargetCF(index, t, hrp)
     return worldPos, CFrame.new(worldPos, hrp.Position)
 end
 
-local rtlo = utf8.char(0x202E)
-
-local rng = Random.new()
-
-local function generateDecoyId()
-    return rng:NextInteger(110,135) .. rng:NextInteger(0,99) .. rng:NextInteger(0,99) .. 
-           rng:NextInteger(0,99) .. rng:NextInteger(0,99) .. rng:NextInteger(0,99) .. rng:NextInteger(0,99)
+local function randZWSP()
+    local zwc = {utf8.char(0x200B), utf8.char(0x200C), utf8.char(0x200D), utf8.char(0xFEFF)}
+    return zwc[rng:NextInteger(1, #zwc)]
 end
 
-local function hexEncode(s)
-    return (s:gsub("([^&=])", function(c)
-        return string.format("%%%02X", c:byte())
-    end))
-end
-
-local function interleaveSpaces(s, minS, maxS)
-    local out = {}
-    for i = 1, #s do
-        out[#out + 1] = s:sub(i, i)
-        if i < #s then
-            out[#out + 1] = string.rep(" ", rng:NextInteger(minS, maxS))
-        end
+local function randomPattern(count)
+    local out = table.create(count)
+    for i = 1, count do
+        local idx = rng:NextInteger(1, #CHARS)
+        out[i] = CHARS:sub(idx, idx)
     end
     return table.concat(out)
 end
 
-local function randAmps(min, max)
-    return string.rep("		 	&", rng:NextInteger(min, max))
+local function insertRandomSpaces(str, chance, minS, maxS)
+    chance = chance or 40
+    minS = minS or 1
+    maxS = maxS or 2
+    return (tostring(str):gsub(".", function(c)
+        if rng:NextInteger(1, 100) <= chance then
+            return c .. string.rep(" ", rng:NextInteger(minS, maxS))
+        end
+        return c
+    end))
 end
 
-local taunts = { '' }
-
-local function randTaunt()
-    return taunts[rng:NextInteger(1, #taunts)]
+local function generateConvincingFakeId(realId)
+    local realStr = tostring(realId)
+    local len = #realStr
+    local targetLen = math.clamp(len + rng:NextInteger(-3, 3), 6, 18)
+    
+    local chars = {}
+    for i = 1, len do
+        table.insert(chars, realStr:sub(i, i))
+    end
+    
+    for i = #chars, 2, -1 do
+        local j = rng:NextInteger(1, i)
+        chars[i], chars[j] = chars[j], chars[i]
+    end
+    
+    local removeCount = rng:NextInteger(0, math.floor(len / 3))
+    for i = 1, removeCount do
+        if #chars > 3 then
+            table.remove(chars, rng:NextInteger(1, #chars))
+        end
+    end
+    
+    while #chars < targetLen do
+        local sourceChar = realStr:sub(rng:NextInteger(1, len), rng:NextInteger(1, len))
+        table.insert(chars, sourceChar)
+    end
+    
+    while #chars > targetLen do
+        table.remove(chars, rng:NextInteger(1, #chars))
+    end
+    
+    return table.concat(chars)
 end
 
-local function decoySegment(decoyId)
-    local roll = rng:NextInteger(1, 3)
-    local amps = randAmps(2, 5)
+local function randIdChars()
+    local iChar = (rng:NextInteger(1, 2) == 1) and "i" or "I"
+    local dChar = (rng:NextInteger(1, 2) == 1) and "d" or "D"
+    return iChar .. dChar
+end
 
+local function partialUrlEncode(str, chance, allowEquals)
+    chance = chance or 50
+    return (tostring(str):gsub(".", function(c)
+        if c == "&" then return "&" end
+        if c == "=" and not allowEquals then return "=" end
+        if rng:NextInteger(1, 100) <= chance then
+            return string.format("%%%02X", c:byte())
+        end
+        return c
+    end))
+end
+
+local function buildPreDecoySegment(realId, mode)
+    local roll = rng:NextInteger(1, 4)
+    local idKey = randIdChars()
+    local decoyVal = generateConvincingFakeId(realId)
+    local amps = string.rep("&", rng:NextInteger(1, 3))
+    
+    local res
     if roll == 1 then
-        local paramName = hexEncode("assetname")
-        local encoded   = hexEncode(decoyId)
-        return amps .. paramName .. "=" .. "^)"..rtlo.."+ + %26" .. hexEncode("id") .. "=" .. randTaunt() .. encoded ..' '
+        res = amps .. partialUrlEncode(idKey, 65) .. "=" .. partialUrlEncode(decoyVal, 80)
     elseif roll == 2 then
-        local encoded = hexEncode(decoyId)
-        return rtlo .. amps .. hexEncode("id") .. "%3D" .. encoded
+        local hexVal = string.format("0x%08X", rng:NextInteger(10000, 16777215))
+        res = rtlo .. amps .. partialUrlEncode(idKey, 50) .. "%3D" .. hexVal
+    elseif roll == 3 then
+        local fakeParam = partialUrlEncode("assetname", 70)
+        res = amps .. fakeParam .. "=^)" .. rtlo .. "+%26" .. partialUrlEncode(idKey, 60) .. "=" .. partialUrlEncode(decoyVal, 75)
     else
-        local paramName = hexEncode("assetname")
-        local encoded   = hexEncode(decoyId)
-        return amps .. paramName .. "=" .. "^)+ "..rtlo.."						%26" .. hexEncode("id") .. "%3d" .. encoded .. "\n"
-    end
-end
-
-local function realSegment(realId, spaceMin, spaceMax)
-    local raw = string.rep("&", rng:NextInteger(4,4)) .. hexEncode("id") .. "=" .. hexEncode(realId) .. "&						"
-    return interleaveSpaces(rtlo .. raw, spaceMin, spaceMax)
-end
-
-local function buildObfBlock(realId, numDecoys, buryDepth, spaceMin, spaceMax)
-    local decoys    = {}
-    for i = 1, numDecoys do decoys[i] = generateDecoyId() end
-
-    local buryCount = math.min(buryDepth, numDecoys)
-
-    local before = {}
-    for i = 1, buryCount do
-        before[#before + 1] = decoySegment(decoys[i])
+        res = amps .. randIdChars() .. "=&" .. randIdChars() .. "=&" .. idKey .. "=" .. partialUrlEncode(decoyVal, 70)
     end
 
-    local after = {}
-    for i = buryCount + 1, numDecoys do
-        after[#after + 1] = decoySegment(decoys[i])
+    if mode == "Spaced" then
+        res = insertRandomSpaces(res, 45, 1, 4)
     end
-
-    local beforeStr = interleaveSpaces(table.concat(before, ""), spaceMin, spaceMax)
-    local afterStr  = interleaveSpaces(table.concat(after,  ""), spaceMin, spaceMax)
-    local realStr   = realSegment(realId, spaceMin, spaceMax)
-
-    return beforeStr .. realStr .. afterStr
+    return res
 end
 
-local function generatePayload(targetId)
-    -- Randomizing the config values using true RNG (true opsec)
-    local numDecoys = 55 + rng:NextInteger(-6, 6)
-    local spaceMin = 1
-    local spaceMax = rng:NextInteger(1, 3)
-    local buryDepth = rng:NextInteger(7, numDecoys - 5)
-    local usedFakeID = (fakeID ~= "") and fakeID or "71195398854825"
+local function buildRealSegment(realId, mode)
+    local validKey = randIdChars() 
+    local encodedKey = partialUrlEncode(validKey, rng:NextInteger(50, 100), false)
+    local encodedId = partialUrlEncode(realId, 65, false)
+    
+    local res = "&" .. encodedKey .. "=" .. encodedId .. "&"
+    
+    if mode == "Spaced" then
+        res = insertRandomSpaces(res, 60, 1, 3)
+    end
+    return res
+end
+
+local function buildInvalidPostSegment(realId, mode)
+    local roll = rng:NextInteger(1, 5)
+    local idKey = randIdChars()
+    local decoyVal = generateConvincingFakeId(realId)
+    
+    local res
+    if roll == 1 then
+        res = "%26" .. partialUrlEncode(idKey, 50) .. "=" .. partialUrlEncode(decoyVal, 75) .. "&"
+    elseif roll == 2 then
+        local iChar = idKey:sub(1, 1)
+        local dChar = idKey:sub(2, 2)
+        local zwPositions = {
+            randZWSP() .. iChar .. dChar,
+            iChar .. randZWSP() .. dChar,
+            iChar .. dChar .. randZWSP()
+        }
+        local poisonedKey = zwPositions[rng:NextInteger(1, #zwPositions)]
+        res = "&" .. poisonedKey .. "=" .. partialUrlEncode(decoyVal, 75)
+    elseif roll == 3 then
+        local invalidKeys = {"assetId", "assetVersionId", "hash", "SoundId", "assetName", "lol", randomPattern(3):gsub("[&=]", "x")}
+        local badKey = invalidKeys[rng:NextInteger(1, #invalidKeys)]
+        local hexVal = string.format("0x%08X", rng:NextInteger(1000, 16777215))
+        res = "&" .. partialUrlEncode(badKey, 50) .. "=" .. hexVal
+    elseif roll == 4 then
+        res = "&" .. partialUrlEncode(idKey, 50) .. "%3d" .. partialUrlEncode(decoyVal, 75)
+    else
+        res = "&" .. partialUrlEncode(idKey, 60) .. "%3D" .. partialUrlEncode(decoyVal, 80)
+    end
+
+    if mode == "Spaced" then
+        res = insertRandomSpaces(res, 45, 1, 3)
+    end
+    return res
+end
+
+local function generatePayload(targetId, fakeid, customMessage, showArt, showCredits, scale, mode)
+    scale = math.clamp(scale or 1, 1, 16)
+    local mult = (scale - 1) / 15
+    mode = mode or "Compact"
+
+    local preCount, postCount, noiseLen, chunkMin, chunkMax
+
+    if mode == "Spaced" then
+        preCount = math.floor(5 + mult * (500 - 5))
+        postCount = math.floor(10 + mult * (750 - 10))
+        noiseLen = math.floor(100 + mult * (600 - 100))
+        chunkMin = math.floor(5 + mult * (15 - 5))
+        chunkMax = math.floor(10 + mult * (40 - 10))
+    else -- yeah deepseek go calculate these
+        preCount = math.floor(5 + mult * (1200 - 5))
+        postCount = math.floor(10 + mult * (1600 - 10))
+        noiseLen = math.floor(100 + mult * (1000 - 100))
+        chunkMin = math.floor(2 + mult * (10 - 2))
+        chunkMax = math.floor(5 + mult * (30 - 5))
+    end
+
+    local usedFakeID = fakeid
+    local textMsg = (customMessage and customMessage ~= "") and customMessage:gsub("\\n", "\n") or "abcdefg roblox se aaaaaaaa"
+
+    local playerName = "Player"
+    pcall(function()
+        playerName = game:GetService("Players").LocalPlayer.Name
+    end)
 
     local artBlock = ""
     if showArt then
-        artBlock = [[
+        if customArtText ~= "" then
+            artBlock = customArtText
+        else
+            artBlock = [[
 
       👋
 
@@ -953,7 +983,7 @@ local function generatePayload(targetId)
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠛⠀⠀⠐⠒⠀⠄⣀⠀⠀⠀⠀⠀⠀⠀⠈⠐⠠⠄⡀⠀
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠂⢄⠀⠀⠀⠀⠀⠀⠀⠀⠈⠐⠠⡀
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠀⢀⠀
-⠀⠀⠀⠀just gl.⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠑⠄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠠⡀⠀
+⠀⠀⠀⠀         ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠑⠄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠠⡀⠀
 ⠀⠀ ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⢄⠀⠀⠀⠀⠀
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⡾⡟⢢⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠢⠀⠀⠀⠀
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣶⠲⠦⢤⣀⢠⠄⠶⣒⣖⣾⣿⡿⠀⠈⡆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠱⡀⠀⠀
@@ -979,38 +1009,74 @@ local function generatePayload(targetId)
 
                         - ˕ •マ
 ]]
+        end
     end
 
-    if customMessage ~= "" then
-        local formattedMsg = customMessage:gsub("\\n", "\n")
-        artBlock = formattedMsg .. "\n- " .. player.Name .. "\n" .. artBlock .. "\n\n"
+    local topSection = "\n"
+        .. "its probably not that\n"
+        .. usedFakeID .. "\n"
+        .. textMsg .. "\n"
+        .. "==>> " .. playerName .. " <<==\n"
+
+    local noiseBlock = randomPattern(noiseLen)
+    local preSegments = table.create(preCount)
+    for i = 1, preCount do
+        preSegments[i] = buildPreDecoySegment(targetId, mode) 
     end
 
-    local artBlock2 = ""
+    local realSegment = buildRealSegment(targetId, mode)
+
+    local postSegments = table.create(postCount)
+    for i = 1, postCount do
+        postSegments[i] = buildInvalidPostSegment(targetId, mode)
+    end
+
+    local mixedSegments = {}
+    for i = 1, preCount do
+        table.insert(mixedSegments, preSegments[i])
+        if rng:NextInteger(1, 100) >= 30 then
+            if mode == "Spaced" then
+                table.insert(mixedSegments, string.rep(" ", rng:NextInteger(chunkMin, chunkMax)))
+            else
+                table.insert(mixedSegments, randomPattern(rng:NextInteger(chunkMin, chunkMax)))
+            end
+        end
+    end
+    
+    table.insert(mixedSegments, randomPattern(rng:NextInteger(5, 20)))
+    table.insert(mixedSegments, realSegment)
+    table.insert(mixedSegments, randomPattern(rng:NextInteger(5, 20)))
+    
+    for i = 1, postCount do
+        table.insert(mixedSegments, postSegments[i])
+        if rng:NextInteger(1, 100) >= 30 then
+            if mode == "Spaced" then
+                table.insert(mixedSegments, string.rep(" ", rng:NextInteger(chunkMin, chunkMax)))
+            else
+                table.insert(mixedSegments, randomPattern(rng:NextInteger(chunkMin, chunkMax)))
+            end
+        end
+    end
+
+    local obfBlock = rtlo .. table.concat(mixedSegments, "")
+
+    local creditsBlock = ""
     if showCredits then
-        artBlock2 = [[ 
-{
-1nine54
-.gg/XXfTRQGVTB ||
-OpenViz
-}]]
+        creditsBlock = "\n{ 1nine54 || .gg/XXfTRQGVTB || OpenViz }"
     end
 
-    local obfBlock = buildObfBlock(targetId, numDecoys, buryDepth, spaceMin, spaceMax)
-
-    local payload = usedFakeID .. "&\n"
-        .. artBlock
-        .. "&" .. rtlo .. obfBlock
-        .. artBlock2
-
-    return payload
+    return topSection
+        .. noiseBlock
+        .. artBlock .. "\n\n\n"
+        .. obfBlock
+        .. creditsBlock
 end
 
 local function decodeAssetId(input)
     local clean = input:gsub("%s+", "")
-    clean = clean:gsub("ã€€", "")
-    clean = clean:gsub("âŸ", "")
-    clean = clean:gsub("ã€", "")
+    clean = clean:gsub("Р“РҲРІУ®В¬РІУ®В¬", "")
+    clean = clean:gsub("Р“СһР•С‘", "")
+    clean = clean:gsub("Р“РҲРІУ®В¬", "")
     clean = clean:gsub("%%(%x%x)", function(hex)
         return string.char(tonumber(hex, 16))
     end)
@@ -1027,12 +1093,12 @@ local function decodeAssetId(input)
     return nil
 end
 
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/ermiya1231/Script1/refs/heads/main/Fluent.luau"))()
-local SaveManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/ermiya1231/Script1/refs/heads/main/scriptrea16"))()
-local InterfaceManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/ermiya1231/Script1/refs/heads/main/scriptrea17"))()
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/ermiya1231/Script1/refs/heads/main/scripto3"))()
+local SaveManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/ermiya1231/Script1/refs/heads/main/scripto4"))()
+local InterfaceManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/ermiya1231/Script1/refs/heads/main/scripto5"))()
  
 local Window = Library:CreateWindow{
-    Title = "OpenViz Visualizer Cracked By C00LHACK",
+    Title = "OpenViz Cracked By C00LHACK",
     SubTitle = "",
     TabWidth = 29,
     Size = UDim2.fromOffset(494,463),
@@ -1101,9 +1167,6 @@ CustomPresetsDropdown:OnChanged(function(Value)
         local cp = customPresets[Value]
         if cp then
             activePreset = cp
-            if type(cp) == "table" then
-                cp.custom = true
-            end
             print("Switched to custom preset -> " .. Value)
         end
     end
@@ -1144,6 +1207,9 @@ NetlessTgl:OnChanged(function() netlessEnabled = NetlessTgl.Value end)
 
 Tabs.Visualizer:CreateSection("Controls")
 
+local VoidTpTgl = Tabs.Visualizer:CreateToggle("VoidTpTgl", {Title = "Void Tp", Default = false})
+VoidTpTgl:OnChanged(function() voidTpEnabled = VoidTpTgl.Value end)
+
 Tabs.Visualizer:CreateInput("TargetInput", {
     Title = "Target Player", Placeholder = "Username here...", Finished = false,
     Callback = function(text)
@@ -1180,9 +1246,9 @@ Tabs.Visualizer:CreateInput("AudioInput", {
         if id then
             audioId = tonumber(id)
             local str = tostring(audioId)
-            local payload = antiLogEnabled and generatePayload(str) or str
+            local payload = antiLogEnabled and generatePayload(str, fakeID, customMessage, showArt, showCredits, antilogScale, antilogMode) or str
             if player.Character then
-                fireBoombox(payload, str)
+                fireBoombox(payload)
             end
         end
     end
@@ -1194,8 +1260,8 @@ Tabs.Visualizer:CreateButton{
         local char = player.Character
         if not char then return end
         local idStr = tostring(audioId)
-        local payload = antiLogEnabled and generatePayload(idStr) or idStr
-        fireBoombox(payload, idStr)
+        local payload = antiLogEnabled and generatePayload(idStr, fakeID, customMessage, showArt, showCredits, antilogScale, antilogMode) or idStr
+        fireBoombox(payload)
     end
 }
 
@@ -1204,7 +1270,7 @@ Tabs.Visualizer:CreateButton{
         local char = player.Character
         if not char then return end
         local idStr = tostring(audioId)
-        local payload = antiLogEnabled and generatePayload(idStr) or idStr
+        local payload = antiLogEnabled and generatePayload(idStr, fakeID, customMessage, showArt, showCredits, antilogScale, antilogMode) or idStr
 
         local backpack = player:FindFirstChild("Backpack")
         if backpack then
@@ -1213,7 +1279,7 @@ Tabs.Visualizer:CreateButton{
             end
         end
         task.wait(0.2)
-        fireBoombox(payload, idStr)
+        fireBoombox(payload)
     end
 }
 
@@ -1374,7 +1440,7 @@ Tabs.Playlist:CreateButton{
         if not char then return end
 
         local idStr = audio.ID
-        local payload = antiLogEnabled and generatePayload(idStr) or idStr
+        local payload = antiLogEnabled and generatePayload(idStr, fakeID, customMessage, showArt, showCredits, antilogScale, antilogMode) or idStr
 
         local backpack = player:FindFirstChild("Backpack")
         if backpack then
@@ -1383,7 +1449,7 @@ Tabs.Playlist:CreateButton{
             end
         end
         task.wait(0.2)
-        fireBoombox(payload, idStr)
+        fireBoombox(payload)
         Library:Notify{ Title = "Playlist", Content = "Playing ID: " .. idStr, Duration = 3 }
     end
 }
@@ -1441,92 +1507,82 @@ Tabs.Visualizer:CreateInput("DupeAmtInput", {
 })
 
 Tabs.Visualizer:CreateButton{
-    Title = "Start Dupe", Callback = function()
+    Title = "Start Dupe",
+    Callback = function()
         task.spawn(function()
             dupeCancelled = false
-            local me = game.Players.LocalPlayer
+            local me    = game.Players.LocalPlayer
             local count = 0
-            local initialChar = me.Character or me.CharacterAdded:Wait()
-            local hrcf = initialChar:WaitForChild("HumanoidRootPart").CFrame
-            local oldgrav = workspace.Gravity
 
-            local respawnWait = math.max(0, (Players.RespawnTime or 5) - 0.25)
+            local initialChar = me.Character or me.CharacterAdded:Wait()
+            local hrcf        = initialChar:WaitForChild("HumanoidRootPart").CFrame
+            local oldgrav     = workspace.Gravity
 
             while count < dupeTargetAmount and not dupeCancelled do
-                local ch  = me.Character or me.CharacterAdded:Wait()
-                local hum = ch:WaitForChild("Humanoid")
+                local ch = me.Character
+                if not ch or not ch.Parent then
+                    ch = me.CharacterAdded:Wait()
+                end
+                local hum = ch:WaitForChild("Humanoid", 5)
+                if not hum then break end
+                if dupeCancelled then break end
 
-                if placeId == 16658586976 then
-                    -- 1. Die
-                    task.wait(0.6)
-                    for _, v in pairs(me.Character:GetChildren()) do
-                        if v:IsA("Tool") then v.Parent = me.Backpack end
+                for _, j in ipairs(workspace:GetChildren()) do
+                    if j:IsA("Tool") then
+                        pcall(hum.EquipTool, hum, j)
                     end
-                    task.wait()
-                    hum.Health = 0
+                end
 
-                    -- 2. Wait RespawnTime - 0.25s
-                    task.wait(respawnWait)
+                local hrp = ch:FindFirstChild("HumanoidRootPart")
+                if hrp then
+                    hrp.CFrame = CFrame.new(0, 8000, 0)
+                end
+                workspace.Gravity = 0
+                task.wait(0.7)
+                if dupeCancelled then break end
 
-                    -- 3. Drop all tools: backpack → character → workspace
-                    local newCh = me.Character or me.CharacterAdded:Wait()
-                    local newHum = newCh:WaitForChild("Humanoid")
-                    for _, v in pairs(me.Backpack:GetChildren()) do
-                        if v:IsA("Tool") then v.Parent = newCh end
-                    end
-                    task.wait(0.05)
-                    for _, v in pairs(newCh:GetChildren()) do
-                        if v:IsA("Tool") then v.Parent = workspace end
-                    end
-
-                    -- 4. Wait for respawn then pick back up
-                    me.CharacterAdded:Wait()
-                    task.wait(0.1)
-                    local finalCh  = me.Character or me.CharacterAdded:Wait()
-                    local finalHum = finalCh:WaitForChild("Humanoid")
-                    for _, j in pairs(workspace:GetChildren()) do
-                        if j:IsA("Tool") then finalHum:EquipTool(j) end
-                    end
-
-                else
-                    -- Original dupe logic for other games
-                    for _, j in pairs(workspace:GetChildren()) do
-                        if j:IsA("Tool") then hum:EquipTool(j) end
-                    end
-                    ch:WaitForChild("HumanoidRootPart").CFrame = CFrame.new(0, 8000, 0)
-                    workspace.Gravity = 0
-                    task.wait(0.7)
-                    for _, v in pairs(me.Backpack:GetChildren()) do
+                local backpack = me:FindFirstChildOfClass("Backpack")
+                if backpack then
+                    for _, v in ipairs(backpack:GetChildren()) do
                         if v:IsA("Tool") then v.Parent = ch end
                     end
-                    task.wait(0.1954)
-                    for _, v in pairs(ch:GetChildren()) do
-                        if v:IsA("Tool") then v.Parent = workspace end
-                    end
-                    task.wait(0.2)
-                    hum.Health = 0
-                    me.CharacterAdded:Wait()
+                end
+                task.wait(0.1954)
+                if dupeCancelled then break end
+
+                for _, v in ipairs(ch:GetChildren()) do
+                    if v:IsA("Tool") then v.Parent = workspace end
+                end
+                task.wait(0.2)
+
+                hum.Health = 0
+
+                local deadline = os.clock() + 15
+                while me.Character == ch and os.clock() < deadline do
                     task.wait(0.1)
                 end
+                task.wait(0.1)
 
                 count = count + 1
             end
+
             local finalChar = me.Character or me.CharacterAdded:Wait()
-            local finalHum = finalChar:WaitForChild("Humanoid")
-            finalChar:WaitForChild("HumanoidRootPart").CFrame = hrcf
+            local finalHum  = finalChar:WaitForChild("Humanoid")
+            local finalHrp  = finalChar:WaitForChild("HumanoidRootPart")
+            finalHrp.CFrame = hrcf
             workspace.Gravity = oldgrav
 
-             if dupeCancelled then
+            if dupeCancelled then
                 print("dupe cancelled btw")
             else
                 print("yo dupe donezo brah :heart:")
             end
-                          
-              task.wait(0.1954)
-            for _, j in pairs(workspace:GetChildren()) do
+
+            task.wait(0.1954)
+            for _, j in ipairs(workspace:GetChildren()) do
                 if j:IsA("Tool") then
-                    finalHum:EquipTool(j)
-        task.wait()
+                    pcall(finalHum.EquipTool, finalHum, j)
+                    task.wait()
                 end
             end
         end)
@@ -1543,6 +1599,34 @@ Tabs.Visualizer:CreateButton{
 
 Tabs.Visualizer:CreateButton{
     Title = "Visualize", Callback = function()
+        local oldPos = nil
+        if voidTpEnabled and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+            local hrp = player.Character.HumanoidRootPart
+            oldPos = hrp.CFrame
+            hrp.CFrame = oldPos + Vector3.new(0, 5000, 0)
+      local grav = workspace.Gravity
+      workspace.Gravity=0
+            task.wait(0.2)
+            
+            local backpack = player:FindFirstChild("Backpack")
+            local hum = player.Character:FindFirstChild("Humanoid")
+            
+            if backpack and hum then
+                local timeout = tick() + 1
+                repeat
+                    for _, tool in ipairs(backpack:GetChildren()) do
+                        if tool:IsA("Tool") then hum:EquipTool(tool) end
+                    end
+                    task.wait(0.05)
+                    for _, tool in ipairs(player.Character:GetChildren()) do
+                        if tool:IsA("Tool") then tool.Parent = backpack end
+                    end
+                    task.wait(0.05)
+                until (player.Character:FindFirstChildWhichIsA("Tool") == nil) or tick() > timeout
+        workspace.Gravity = grav
+            end
+        end
+
         stopVisualizer()
         orbiting = true
         orbitStartTime = tick()
@@ -1594,6 +1678,11 @@ Tabs.Visualizer:CreateButton{
                 trackTool(tool)
             end
         end
+
+        if oldPos and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+            task.wait(0.3) -- u just wait
+            player.Character.HumanoidRootPart.CFrame = oldPos
+        end
     end
 }
 
@@ -1604,6 +1693,16 @@ AntiFlingTgl:OnChanged(function() antiFlingEnabled = AntiFlingTgl.Value end)
 
 local StealToolsTgl = Tabs.Utility:CreateToggle("StealToolsTgl", {Title = "Steal Tools", Default = false})
 StealToolsTgl:OnChanged(function() stealToolsEnabled = StealToolsTgl.Value end)
+
+local VizDebugTgl = Tabs.Utility:CreateToggle("VizDebugTgl", {Title = "Visualizer Debug", Default = false})
+VizDebugTgl:OnChanged(function()
+    visualizerDebug = VizDebugTgl.Value
+    for _, data in pairs(tracked) do
+        if data.targetPart then
+            data.targetPart.Transparency = visualizerDebug and 0.3 or 1
+        end
+    end
+end)
 
 local audioSpyEnabled = false
 local spyTracked = {}
@@ -1620,7 +1719,7 @@ local BLACKLIST = {
 local spyScreenGui = Instance.new("ScreenGui")
 spyScreenGui.Name = "hi"
 spyScreenGui.ResetOnSpawn = false
-spyScreenGui.Parent = player:WaitForChild("PlayerGui")
+spyScreenGui.Parent = PlayerGui
 
 local function fmtTime(s)
     s = s or 0
@@ -1783,11 +1882,254 @@ Tabs.Utility:CreateInput("FakeIdInput", {
     end
 })
 
+local AntilogThemeDropdown = Tabs.Utility:CreateDropdown("AntilogThemeDropdown", {
+    Title = "Antilog Theme",
+    Values = {"Compact", "Spaced"},
+    Multi = false,
+    Default = 1,
+})
+
+AntilogThemeDropdown:OnChanged(function(Value)
+    antilogMode = Value
+end)
+
+local AntilogScaleSlider = Tabs.Utility:CreateSlider("AntilogScaleSlider", {
+    Title = "Antilog Scale",
+    Default = 4,
+    Min = 1,
+    Max = 16,
+    Rounding = 0,
+    Callback = function(Value)
+        antilogScale = Value
+    end
+})
+
 local ArtTgl = Tabs.Utility:CreateToggle("ArtTgl", {Title = "Art", Default = true})
 ArtTgl:OnChanged(function() showArt = ArtTgl.Value end)
 
+local function openCustomArtUI()
+    if PlayerGui:FindFirstChild("OpenVizCustomArtGui") then return end
+
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "OpenVizCustomArtGui"
+    gui.ResetOnSpawn = false
+    gui.DisplayOrder = 999
+    gui.Parent = PlayerGui
+
+    local frame = Instance.new("Frame")
+    local viewport = workspace.CurrentCamera.ViewportSize
+    local aspectRatio = viewport.X / viewport.Y
+    local targetScale = 0.45
+
+    if aspectRatio > 1 then
+        frame.Size = UDim2.new(targetScale / aspectRatio, 0, targetScale, 0)
+    else
+        frame.Size = UDim2.new(targetScale, 0, targetScale * aspectRatio, 0)
+    end
+    frame.Position = UDim2.new(0.5, 0, 0.5, 0)
+    frame.AnchorPoint = Vector2.new(0.5, 0.5)
+    frame.BackgroundColor3 = Color3.fromRGB(18, 18, 20)
+    frame.BorderSizePixel = 0
+    frame.Active = true
+    frame.Draggable = true
+    frame.Parent = gui
+
+    local frameStroke = Instance.new("UIStroke")
+    frameStroke.Color = Color3.fromRGB(63, 63, 70)
+    frameStroke.Thickness = 1
+    frameStroke.Parent = frame
+
+    local uiCorner = Instance.new("UICorner")
+    uiCorner.CornerRadius = UDim.new(0, 6)
+    uiCorner.Parent = frame
+
+    local titleBar = Instance.new("Frame")
+    titleBar.Size = UDim2.new(1, 0, 0, 35)
+    titleBar.BackgroundColor3 = Color3.fromRGB(24, 24, 27)
+    titleBar.BorderSizePixel = 0
+    titleBar.Parent = frame
+    
+    local titleCorner = Instance.new("UICorner")
+    titleCorner.CornerRadius = UDim.new(0, 6)
+    titleCorner.Parent = titleBar
+
+    local titleFix = Instance.new("Frame")
+    titleFix.Size = UDim2.new(1, 0, 0, 6)
+    titleFix.Position = UDim2.new(0, 0, 1, -6)
+    titleFix.BackgroundColor3 = Color3.fromRGB(24, 24, 27)
+    titleFix.BorderSizePixel = 0
+    titleFix.Parent = titleBar
+
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, -10, 1, 0)
+    title.Position = UDim2.new(0, 10, 0, 0)
+    title.BackgroundTransparency = 1
+    title.Text = "Custom Antilog Art"
+    title.TextXAlignment = Enum.TextXAlignment.Left
+    title.TextColor3 = Color3.fromRGB(228, 228, 231) -- Zinc 200, yo whats zinc 200 gaziilion
+    title.Font = Enum.Font.GothamMedium
+    title.TextSize = 14
+    title.Parent = titleBar
+
+    -- Box
+    local textBox = Instance.new("TextBox")
+    textBox.Size = UDim2.new(1, -20, 1, -95)
+    textBox.Position = UDim2.new(0.5, 0, 0, 45)
+    textBox.AnchorPoint = Vector2.new(0.5, 0)
+    textBox.BackgroundColor3 = Color3.fromRGB(24, 24, 27)
+    textBox.TextColor3 = Color3.fromRGB(212, 212, 216)
+    textBox.Font = Enum.Font.Code
+    textBox.TextSize = 14
+    textBox.TextXAlignment = Enum.TextXAlignment.Left
+    textBox.TextYAlignment = Enum.TextYAlignment.Top
+    textBox.MultiLine = true
+    textBox.ClearTextOnFocus = false
+    textBox.Text = customArtText ~= "" and customArtText or "Paste or type your custom ASCII art here..."
+    textBox.Parent = frame
+
+    local textStroke = Instance.new("UIStroke")
+    textStroke.Color = Color3.fromRGB(63, 63, 70)
+    textStroke.Thickness = 1
+    textStroke.Parent = textBox
+
+    local uiCorner2 = Instance.new("UICorner")
+    uiCorner2.CornerRadius = UDim.new(0, 4)
+    uiCorner2.Parent = textBox
+
+    local uiPadding = Instance.new("UIPadding")
+    uiPadding.PaddingTop = UDim.new(0, 8)
+    uiPadding.PaddingBottom = UDim.new(0, 8)
+    uiPadding.PaddingLeft = UDim.new(0, 8)
+    uiPadding.PaddingRight = UDim.new(0, 8)
+    uiPadding.Parent = textBox
+
+    local resizeHandle = Instance.new("TextButton")
+    resizeHandle.Size = UDim2.new(0, 16, 0, 16)
+    resizeHandle.Position = UDim2.new(1, 0, 1, 0)
+    resizeHandle.AnchorPoint = Vector2.new(1, 1)
+    resizeHandle.BackgroundColor3 = Color3.fromRGB(39, 39, 42)
+    resizeHandle.Text = "в—ў"
+    resizeHandle.TextColor3 = Color3.fromRGB(161, 161, 170)
+    resizeHandle.TextSize = 10
+    resizeHandle.Font = Enum.Font.GothamBold
+    resizeHandle.Parent = frame
+
+    local resizeCorner = Instance.new("UICorner")
+    resizeCorner.CornerRadius = UDim.new(0, 4)
+    resizeCorner.Parent = resizeHandle
+
+    local draggingResize = false
+    local resizeStart = nil
+    local startSize = nil
+    local resizeConn = nil
+
+    resizeHandle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            draggingResize = true
+            resizeStart = input.Position
+            startSize = frame.AbsoluteSize
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    draggingResize = false
+                end
+            end)
+        end
+    end)
+
+    resizeConn = UserInputService.InputChanged:Connect(function(input)
+        if draggingResize and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            local delta = input.Position - resizeStart
+            local newWidth = math.max(300, startSize.X + delta.X)
+            local newHeight = math.max(200, startSize.Y + delta.Y)
+            frame.Size = UDim2.new(0, newWidth, 0, newHeight)
+        end
+    end)
+
+    local btnContainer = Instance.new("Frame")
+    btnContainer.Size = UDim2.new(1, -20, 0, 28)
+    btnContainer.Position = UDim2.new(0.5, 0, 1, -38)
+    btnContainer.AnchorPoint = Vector2.new(0.5, 0)
+    btnContainer.BackgroundTransparency = 1
+    btnContainer.Parent = frame
+
+    local btnLayout = Instance.new("UIListLayout")
+    btnLayout.FillDirection = Enum.FillDirection.Horizontal
+    btnLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+    btnLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+    btnLayout.Padding = UDim.new(0, 8)
+    btnLayout.Parent = btnContainer
+
+    -- hi
+    local function createBtn(text, width, isPrimary)
+        local btn = Instance.new("TextButton")
+        btn.Size = UDim2.new(0, width, 1, 0)
+        btn.BackgroundColor3 = isPrimary and Color3.fromRGB(63, 63, 70) or Color3.fromRGB(39, 39, 42)
+        btn.Text = text
+        btn.TextColor3 = Color3.fromRGB(228, 228, 231)
+        btn.Font = Enum.Font.GothamMedium
+        btn.TextSize = 12
+        btn.Parent = btnContainer
+
+        local btnCorner = Instance.new("UICorner")
+        btnCorner.CornerRadius = UDim.new(0, 4)
+        btnCorner.Parent = btn
+
+        local btnStroke = Instance.new("UIStroke")
+        btnStroke.Color = Color3.fromRGB(82, 82, 91)
+        btnStroke.Thickness = 1
+        btnStroke.Parent = btn
+        
+        return btn
+    end
+
+    local clearBtn = createBtn("Clear", 70, false)
+    local cancelBtn = createBtn("Cancel", 70, false)
+    local saveBtn = createBtn("Save", 80, true)
+
+    -- hello (lc reference lowk)
+    local function cleanupAndDestroy()
+        if resizeConn then resizeConn:Disconnect() end
+        gui:Destroy()
+    end
+
+    -- smart
+    saveBtn.MouseButton1Click:Connect(function()
+        local txt = textBox.Text
+        if txt == "Paste or type your custom ASCII art here..." then txt = "" end
+        customArtText = txt
+        
+        if makefolder and writefile then
+            if not isfolder("OpenViz") then makefolder("OpenViz") end
+            pcall(writefile, "OpenViz/CustomArt.txt", txt)
+        end
+        
+        Library:Notify{ Title = "Custom Art", Content = "Custom art saved successfully!", Duration = 3 }
+        cleanupAndDestroy()
+    end)
+
+    clearBtn.MouseButton1Click:Connect(function()
+        textBox.Text = ""
+        customArtText = ""
+        if isfolder and writefile then
+            pcall(writefile, "OpenViz/CustomArt.txt", "")
+        end
+        Library:Notify{ Title = "Custom Art", Content = "Art cleared.", Duration = 3 }
+    end)
+
+    cancelBtn.MouseButton1Click:Connect(function()
+        cleanupAndDestroy()
+    end)
+end
+
+Tabs.Utility:CreateButton{
+    Title = "Edit Custom Art",
+    Description = "Open a window to paste/save custom art for the antilog.",
+    Callback = openCustomArtUI
+}
+
 local CreditsTgl = Tabs.Utility:CreateToggle("CreditsTgl", {Title = "Credits (Discord)", Default = true})
 CreditsTgl:OnChanged(function() showCredits = CreditsTgl.Value end)
+
 SaveManager:SetLibrary(Library)
 InterfaceManager:SetLibrary(Library)
 
@@ -1815,7 +2157,7 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
     if not orbiting or type(activePreset) ~= "table" or not activePreset.r6Clone then return end
     if input.KeyCode == Enum.KeyCode.E then activeEmote="Dance2"; emoteStartTime=tick()
     elseif input.KeyCode==Enum.KeyCode.T then activeEmote="Pharaoh";  emoteStartTime=tick()
-    elseif input.KeyCode==Enum.KeyCode.Y then activeEmote="Vibe"; emoteStartTime=tick()
+    elseif input.KeyCode==Enum.KeyCode.Y then activeEmote="Vibe";     emoteStartTime=tick()
     elseif input.KeyCode==Enum.KeyCode.U then activeEmote="Robot";    emoteStartTime=tick()
     elseif input.KeyCode==Enum.KeyCode.R then activeEmote="ChillSway";emoteStartTime=tick()
     elseif input.KeyCode==Enum.KeyCode.F then activeEmote="HeadPlay"; emoteStartTime=tick()
@@ -1823,7 +2165,6 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
     end
 end)
 
-local noFlingCache = {}
 task.spawn(function()
     while task.wait(0.08) do
         if antiFlingEnabled then
@@ -1859,9 +2200,6 @@ task.spawn(function()
         end
     end
 end)
-
-local sharedRayParams = RaycastParams.new()
-sharedRayParams.FilterType = Enum.RaycastFilterType.Exclude
 
 task.spawn(function()
     while task.wait(1) do
@@ -1927,8 +2265,13 @@ RunService.Heartbeat:Connect(function()
 end)
 
 Players.PlayerRemoving:Connect(function(p)
-    if spyTracked[p] then spyTracked[p].bb:Destroy() spyTracked[p] = nil end
-    audioSpyCache[p.Character] = nil -- why do u error
+    if spyTracked[p] then 
+        if spyTracked[p].bb then spyTracked[p].bb:Destroy() end
+        spyTracked[p] = nil 
+    end
+    if p.Character then
+        audioSpyCache[p.Character] = nil
+    end
 end)
 
 RunService.Heartbeat:Connect(function(dt)
@@ -1936,11 +2279,15 @@ RunService.Heartbeat:Connect(function(dt)
 
     local lostTool = false
     for tool, _ in pairs(tracked) do
-        if not tool.Parent or tool.Parent == player.Backpack then
+        if not tool.Parent or tool.Parent ~= player.Character then
             lostTool = true; break
         end
     end
-    if lostTool then stopVisualizer(); print("boi a tool gone so i stop :heart:"); return end
+    if lostTool then 
+        stopVisualizer(); 
+        print("boi a tool gone so i stop :heart:"); 
+        return 
+    end
 
     local tChar = (targetPlayer and targetPlayer.Parent) and targetPlayer.Character or player.Character
     local hrp   = tChar and tChar:FindFirstChild("HumanoidRootPart")
@@ -2097,7 +2444,6 @@ RunService.Heartbeat:Connect(function(dt)
         end
     end
 
-    -- 1. Raw Scripted Preset (Code)
     if type(activePreset) == "function" then
         local totalTools = countTracked()
         for tool, data in pairs(tracked) do
@@ -2116,55 +2462,13 @@ RunService.Heartbeat:Connect(function(dt)
                 local ok, result1, result2 = pcall(activePreset, data.index, totalTools, t, hrp, currentRadiusBoost, currentSize, currentHeight, currentSpeed)
                 
                 if ok and result1 then
-                    if data.alignPos and data.alignRot then
-                        data.alignPos.Position = result1 + Vector3.new(math.random()*0.01-0.005, 0, 0)
-                        data.alignRot.CFrame = result2 or CFrame.new(result1)
+                    if data.targetPart then
+                        data.targetPart.CFrame = result2 or CFrame.new(result1)
                     end
                 else
                     warn("OpenViz Custom Preset Error: " .. tostring(result1))
                     stopVisualizer()
                     break
-                end
-            end
-        end
-
-    elseif type(activePreset) == "table" and activePreset.Type == "NodeGraph" then
-        local nodeMap  = activePreset._nodeMap
-        local tools    = activePreset.Tools or {}
-        local numSlots = #tools
-        local audioPulse = currentRadiusBoost
-        local toolSlots = {}
-        for i, toolEntry in ipairs(tools) do toolSlots[i] = toolEntry end
-        local memo = {}
-
-        for tool, data in pairs(tracked) do
-            local h = data.handle
-            if not (h and h.Parent) then
-                untrackAndDestroy(tool)
-            else
-                safePcall(function()
-                    h.Massless = true
-                    h.CanCollide = false
-                     if netlessEnabled and data.netlessAllowed then
-                        h.AssemblyLinearVelocity = netlessVector
-                    end
-                end)
-                local tPos, tRot
-                 if numSlots > 0 then
-                    local slotIdx  = ((data.index - 1) % numSlots) + 1
-                    local slotTool = toolSlots[slotIdx]
-                    local boomCF   = getNodeWorldCF(slotTool.ID, t, nodeMap, memo, hrp.CFrame, audioPulse)
-                    local finalPos = boomCF.Position + Vector3.new(0, currentHeight, 0)
-                    tPos = finalPos
-                    tRot = CFrame.new(finalPos) * boomCF.Rotation
-                else
-                     tPos = hrp.Position + Vector3.new(0, currentHeight + 3, 0)
-                    tRot = hrp.CFrame
-                end
-                
-                if data.alignPos and data.alignRot then
-                     data.alignPos.Position = tPos + Vector3.new(math.random()*0.01-0.005, 0, 0)
-                    data.alignRot.CFrame   = tRot
                 end
             end
         end
@@ -2219,9 +2523,8 @@ RunService.Heartbeat:Connect(function(dt)
                     tPos, tRot = computeTargetCF(data.index, t, hrp)
                 end
 
-                if data.alignPos and data.alignRot then
-                    data.alignPos.Position = tPos + Vector3.new(math.random()*0.01-0.005, 0, 0)
-                     data.alignRot.CFrame   = tRot
+                if data.targetPart then
+                    data.targetPart.CFrame = tRot
                 end
             end
         end
@@ -2238,7 +2541,7 @@ pcall(function()
         Library:Notify{ Title = "OpenViz", Content = "Game: " .. gameName .. " isnt supported but may work!", Duration = 5 }
     end
     
-    local last = "14.08.2026 Playlists and bug fixes"
+    local last = "25.11.2026 Fixed old game configs"
     Library:Notify{ Title = "OpenViz", Content = "Last update: " .. last, Duration = 5 }
 end)
 
